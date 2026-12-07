@@ -1,125 +1,330 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Casino virtuel</title>
-  <style>
-    body { font-family: sans-serif; background: #12261b; color: #fff; text-align: center; padding: 40px 10px; }
-    #solde { font-size: 2rem; margin: 20px; }
-    button { padding: 10px 20px; margin: 5px; font-size: 1rem; cursor: pointer; }
-    input { padding: 10px; width: 100px; font-size: 1rem; }
-    #message { min-height: 30px; font-size: 1.3rem; }
-    #recharge { display: none; margin-top: 30px; }
-    small { opacity: .6; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casino virtuel</title>
+<style>
+:root{--bg:#0b0f1a;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--gold:#f5c451;--txt:#e8ecf5;--mut:#8f9ab3;--red:#c9262d;--felt:#0f5a3a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);
+background:radial-gradient(1000px 500px at 15% -10%,rgba(60,90,200,.25),transparent),radial-gradient(900px 500px at 100% 0,rgba(15,90,58,.35),transparent),var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px clamp(12px,4vw,40px)}
+.logo{font-weight:800;font-size:1.3rem;letter-spacing:.5px}.logo b{color:var(--gold)}
+.right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:700;backdrop-filter:blur(8px)}
+.pill small{color:var(--mut);font-weight:500;margin-right:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:11px 20px;font-weight:700;background:linear-gradient(135deg,#ffd978,#e0a21f);color:#3a2700;transition:transform .15s,filter .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.07)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line)}
+#recharge{background:linear-gradient(135deg,#5ee09a,#1da25d);color:#04281a}
+nav{display:flex;gap:8px;padding:0 clamp(12px,4vw,40px)}
+nav button{background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 20px;color:var(--mut);font-weight:600}
+nav button.on{background:var(--card);color:var(--gold);border-color:var(--gold)}
+main{padding:20px clamp(12px,4vw,40px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(10px)}
+.layout{display:grid;gap:20px;grid-template-columns:1fr}
+@media(min-width:960px){.layout{grid-template-columns:400px minmax(0,1fr)}}
+.stage{position:relative;width:360px;height:360px;margin:6px auto 0;max-width:100%}
+.stage canvas,.ring{position:absolute;inset:0}
+#wheel{transform:rotate(0)}
+.ring{pointer-events:none}
+.ball{position:absolute;left:50%;top:22px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bbb);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pointer{position:absolute;left:50%;top:-6px;margin-left:-9px;border:9px solid transparent;border-top:14px solid var(--gold);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.res{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap;min-height:34px}
+.b36{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff}
+.b36.big{width:46px;height:46px;font-size:1.2rem;box-shadow:0 0 0 3px var(--gold)}
+.red{background:var(--red)}.black{background:#1b1b1f}.green{background:#12804f}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chip{width:50px;height:50px;border-radius:50%;border:4px dashed rgba(255,255,255,.75);font-weight:800;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .15s}
+.chip.on{transform:translateY(-5px) scale(1.1);outline:3px solid var(--gold)}
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;background:var(--felt);padding:10px;border-radius:14px;border:2px solid #c9a24a}
+.cell{position:relative;border:1px solid rgba(255,255,255,.35);border-radius:6px;min-height:42px;font-weight:700;color:#fff;background:transparent;font-size:clamp(.7rem,1.6vw,.95rem);padding:0}
+.cell:hover{filter:brightness(1.3)}
+.cell.red{background:var(--red)}.cell.black{background:#17171a}.cell.green{background:#12804f}
+.cell.span4{grid-column:span 4}.cell.span2{grid-column:span 2}.cell.all{grid-column:1/-1}
+.cell i{position:absolute;right:2px;top:2px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#111;font-size:.65rem;font-style:normal;display:none;place-items:center;padding:0 4px;box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.cell.has i{display:grid}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.bar .acts{display:flex;gap:8px;flex-wrap:wrap}
+.hint{color:var(--mut);font-size:.8rem;margin-top:8px}
+.coinwrap{perspective:900px;display:grid;place-items:center;padding:30px 0}
+.coin{width:150px;height:150px;position:relative;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}
+.coin div{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center;font-size:3.2rem;font-weight:800;background:radial-gradient(circle at 30% 30%,#ffe08a,#c8912b);color:#5b3c05;border:7px solid #f5c451;box-shadow:inset 0 0 20px rgba(0,0,0,.25)}
+.coin .b{transform:rotateY(180deg)}
+.choice{display:flex;gap:12px;justify-content:center}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:#111827;border:1px solid var(--gold);padding:12px 22px;border-radius:14px;font-weight:700;transition:.3s;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;color:var(--mut);font-size:.8rem;padding-bottom:30px}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
-  <h1>🎰 Casino virtuel</h1>
-  <small>Jetons fictifs sans aucune valeur réelle. Ce n'est pas de l'argent.</small>
-
-  <div id="solde">Solde : 0 €</div>
-  <div id="message"></div>
-
-  <div>
-    <input type="number" id="mise" value="10" min="1">
-    <button onclick="miser('pile')">Pile</button>
-    <button onclick="miser('face')">Face</button>
+<header>
+  <div class="logo">🎰 Casino <b>Virtuel</b></div>
+  <div class="right">
+    <button class="btn" id="recharge" hidden onclick="startRecharge()">Recharge +10 € (30 s)</button>
+    <div class="pill"><small>Solde</small><span id="solde">0 €</span></div>
   </div>
+</header>
+<nav>
+  <button class="on" data-tab="roulette">Roulette</button>
+  <button data-tab="coin">Pile ou face</button>
+</nav>
+<main>
+  <section id="roulette" class="layout">
+    <div class="card">
+      <div class="stage">
+        <canvas id="wheel"></canvas>
+        <div class="ring" id="ring"><div class="ball"></div></div>
+        <div class="pointer"></div>
+      </div>
+      <div class="res" id="hist"></div>
+      <button class="btn" style="width:100%" id="spin" onclick="spin()">Lancer la roulette</button>
+    </div>
+    <div class="card">
+      <div class="chips" id="chips"></div>
+      <div class="board" id="board"></div>
+      <div class="hint">Clic = ajouter un jeton · clic droit = retirer · numéro plein 35:1 · chances simples 1:1 · douzaines 2:1</div>
+      <div class="bar">
+        <div class="pill"><small>Mise totale</small><span id="total">0 €</span></div>
+        <div class="acts">
+          <button class="btn ghost" onclick="rebet()">Rejouer</button>
+          <button class="btn ghost" onclick="clearBets()">Effacer</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <div id="recharge">
-    <p>Solde trop bas !</p>
-    <button id="btnRecharge" onclick="lancerRecharge()">Récupérer 10 € (30 s)</button>
-  </div>
+  <section id="coin" hidden>
+    <div class="card" style="max-width:480px;margin:auto">
+      <div class="coinwrap"><div class="coin" id="coinEl"><div>P</div><div class="b">F</div></div></div>
+      <div class="chips" id="chips2"></div>
+      <div class="choice">
+        <button class="btn" onclick="flip('pile')">Pile</button>
+        <button class="btn" onclick="flip('face')">Face</button>
+      </div>
+      <div class="hint" style="text-align:center">Mise = jeton sélectionné · gain 1:1</div>
+    </div>
+  </section>
+</main>
+<div class="foot">Jetons fictifs sans aucune valeur réelle. Aucun argent n'est utilisé.</div>
+<div id="toast"></div>
 
 <script>
-// Version statique pour GitHub Pages : tout tourne dans le navigateur.
-// Le solde est gardé dans localStorage (propre à chaque visiteur).
-const SOLDE_INITIAL = 100;
-const SEUIL_RECHARGE = 1;
-const GAIN_RECHARGE = 10;
-const DELAI_RECHARGE_MS = 30000;
+const $ = s => document.querySelector(s);
+const ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const RED = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const STEP = 360 / 37;
+const CHIPS = [1,5,10,25,100];
+const CHIP_COL = {1:'#6b7280',5:'#c9262d',10:'#2563eb',25:'#16a34a',100:'#111827'};
 
-let timer = null;
+let solde = (() => { const v = parseFloat(localStorage.getItem('solde')); return isNaN(v) ? 100 : v; })();
+let chip = 5, bets = {}, lastBets = {}, spinning = false, wR = 0, bR = 0, coinR = 0, rTimer = null;
 
-function lireSolde() {
-  const v = localStorage.getItem("solde");
-  return v === null ? SOLDE_INITIAL : parseFloat(v);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fmt = n => n.toLocaleString('fr-FR') + ' €';
+const col = n => n === 0 ? 'green' : RED.has(n) ? 'red' : 'black';
+function save() { localStorage.setItem('solde', String(solde)); }
+function randInt(max) {
+  const b = new Uint32Array(1), lim = 4294967296 - (4294967296 % max);
+  do { crypto.getRandomValues(b); } while (b[0] >= lim);
+  return b[0] % max;
+}
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function render() {
+  $('#solde').textContent = fmt(solde);
+  const enCours = !!localStorage.getItem('debutRecharge');
+  $('#recharge').hidden = !((solde < 1 && !spinning) || enCours);
 }
 
-function ecrireSolde(s) {
-  localStorage.setItem("solde", String(s));
+/* Onglets */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  $('#roulette').hidden = b.dataset.tab !== 'roulette';
+  $('#coin').hidden = b.dataset.tab !== 'coin';
+});
+
+/* Jetons */
+function buildChips() {
+  ['#chips', '#chips2'].forEach(sel => {
+    const box = $(sel); box.innerHTML = '';
+    CHIPS.forEach(v => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (v === chip ? ' on' : '');
+      b.style.background = CHIP_COL[v]; b.textContent = v;
+      b.onclick = () => { chip = v; buildChips(); };
+      box.appendChild(b);
+    });
+  });
 }
 
-function pileOuFace() {
-  const buf = new Uint8Array(1);
-  crypto.getRandomValues(buf);
-  return buf[0] % 2 === 0;
-}
-
-function afficher() {
-  const solde = lireSolde();
-  document.getElementById("solde").textContent = "Solde : " + solde.toFixed(2) + " €";
-  document.getElementById("recharge").style.display = solde < SEUIL_RECHARGE ? "block" : "none";
-}
-
-function message(txt) {
-  document.getElementById("message").textContent = txt;
-}
-
-function miser(choix) {
-  const mise = parseFloat(document.getElementById("mise").value);
-  const solde = lireSolde();
-
-  if (!(mise > 0) || mise > solde) {
-    message("Mise invalide");
-    return;
+/* Roue */
+function drawWheel() {
+  const S = 360, dpr = window.devicePixelRatio || 1, c = $('#wheel');
+  c.width = S * dpr; c.height = S * dpr; c.style.width = S + 'px'; c.style.height = S + 'px';
+  const x = c.getContext('2d'); x.scale(dpr, dpr);
+  const m = S / 2;
+  let g = x.createRadialGradient(m, m, 150, m, m, 180);
+  g.addColorStop(0, '#6b4a2b'); g.addColorStop(1, '#2a1a0c');
+  x.fillStyle = g; x.beginPath(); x.arc(m, m, 180, 0, 7); x.fill();
+  x.strokeStyle = '#e0b04a'; x.lineWidth = 2; x.beginPath(); x.arc(m, m, 176, 0, 7); x.stroke();
+  ORDER.forEach((n, i) => {
+    const a0 = -Math.PI / 2 + i * STEP * Math.PI / 180, a1 = a0 + STEP * Math.PI / 180;
+    x.beginPath(); x.arc(m, m, 166, a0, a1); x.arc(m, m, 118, a1, a0, true); x.closePath();
+    x.fillStyle = n === 0 ? '#12804f' : RED.has(n) ? '#c9262d' : '#17171a'; x.fill();
+    x.strokeStyle = '#e0b04a'; x.lineWidth = 1; x.stroke();
+    x.save(); x.translate(m, m); x.rotate((a0 + a1) / 2 + Math.PI / 2);
+    x.fillStyle = '#fff'; x.font = 'bold 12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(n, 0, -138); x.restore();
+  });
+  g = x.createRadialGradient(m, m, 10, m, m, 118);
+  g.addColorStop(0, '#2b3350'); g.addColorStop(1, '#0d1222');
+  x.fillStyle = g; x.beginPath(); x.arc(m, m, 118, 0, 7); x.fill();
+  x.strokeStyle = '#e0b04a'; x.lineWidth = 3; x.beginPath(); x.arc(m, m, 104, 0, 7); x.stroke();
+  x.lineWidth = 5; x.lineCap = 'round';
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + Math.PI / 4;
+    x.beginPath(); x.moveTo(m + Math.cos(a) * 24, m + Math.sin(a) * 24);
+    x.lineTo(m + Math.cos(a) * 100, m + Math.sin(a) * 100); x.stroke();
   }
-
-  const gagne = (choix === "pile") === pileOuFace();
-  ecrireSolde(gagne ? solde + mise : solde - mise);
-  message(gagne ? "Gagné !" : "Perdu !");
-  afficher();
+  g = x.createRadialGradient(m - 6, m - 6, 2, m, m, 28);
+  g.addColorStop(0, '#fff2c0'); g.addColorStop(1, '#c8912b');
+  x.fillStyle = g; x.beginPath(); x.arc(m, m, 26, 0, 7); x.fill();
 }
 
-function lancerRecharge() {
-  if (lireSolde() >= SEUIL_RECHARGE) return;
-  if (!localStorage.getItem("debutRecharge")) {
-    localStorage.setItem("debutRecharge", String(Date.now()));
-  }
-  suivreRecharge();
-}
-
-function suivreRecharge() {
-  const btn = document.getElementById("btnRecharge");
-  const debut = parseInt(localStorage.getItem("debutRecharge"), 10);
-  if (!debut) return;
-
-  btn.disabled = true;
-  clearInterval(timer);
-
-  const tick = () => {
-    const reste = Math.ceil((DELAI_RECHARGE_MS - (Date.now() - debut)) / 1000);
-    if (reste > 0) {
-      btn.textContent = "Attends " + reste + " s...";
-      return;
-    }
-    clearInterval(timer);
-    localStorage.removeItem("debutRecharge");
-    ecrireSolde(lireSolde() + GAIN_RECHARGE);
-    btn.disabled = false;
-    btn.textContent = "Récupérer 10 € (30 s)";
-    message("+10 € récupérés !");
-    afficher();
+/* Plateau */
+function buildBoard() {
+  const board = $('#board'); board.innerHTML = '';
+  const add = (key, label, cls) => {
+    const d = document.createElement('button');
+    d.className = 'cell ' + cls; d.dataset.key = key;
+    d.innerHTML = '<span>' + label + '</span><i></i>';
+    d.onclick = () => addBet(key);
+    d.oncontextmenu = e => { e.preventDefault(); removeBet(key); };
+    board.appendChild(d);
   };
+  add('n0', '0', 'green all');
+  for (const r of [3, 2, 1]) for (let c = 0; c < 12; c++) { const n = c * 3 + r; add('n' + n, n, col(n)); }
+  add('d1', '1re 12', 'span4'); add('d2', '2e 12', 'span4'); add('d3', '3e 12', 'span4');
+  add('low', '1-18', 'span2'); add('even', 'Pair', 'span2'); add('red', 'Rouge', 'span2 red');
+  add('black', 'Noir', 'span2 black'); add('odd', 'Impair', 'span2'); add('high', '19-36', 'span2');
+}
+const totalBet = () => Object.values(bets).reduce((a, b) => a + b, 0);
+function refreshBoard() {
+  document.querySelectorAll('.cell').forEach(c => {
+    const v = bets[c.dataset.key] || 0;
+    c.classList.toggle('has', v > 0); c.querySelector('i').textContent = v;
+  });
+  $('#total').textContent = fmt(totalBet());
+}
+function addBet(k) {
+  if (spinning) return;
+  if (totalBet() + chip > solde) { toast('Solde insuffisant'); return; }
+  bets[k] = (bets[k] || 0) + chip; refreshBoard();
+}
+function removeBet(k) {
+  if (spinning || !bets[k]) return;
+  bets[k] = Math.max(0, bets[k] - chip); if (!bets[k]) delete bets[k]; refreshBoard();
+}
+function clearBets() { if (!spinning) { bets = {}; refreshBoard(); } }
+function rebet() {
+  if (spinning) return;
+  const t = Object.values(lastBets).reduce((a, b) => a + b, 0);
+  if (!t) return;
+  if (t > solde) { toast('Solde insuffisant'); return; }
+  bets = { ...lastBets }; refreshBoard();
+}
+function mult(k, n) {
+  if (k[0] === 'n') return +k.slice(1) === n ? 36 : 0;
+  if (n === 0) return 0;
+  switch (k) {
+    case 'red': return RED.has(n) ? 2 : 0;
+    case 'black': return RED.has(n) ? 0 : 2;
+    case 'even': return n % 2 === 0 ? 2 : 0;
+    case 'odd': return n % 2 === 1 ? 2 : 0;
+    case 'low': return n <= 18 ? 2 : 0;
+    case 'high': return n >= 19 ? 2 : 0;
+    case 'd1': return n <= 12 ? 3 : 0;
+    case 'd2': return n >= 13 && n <= 24 ? 3 : 0;
+    case 'd3': return n >= 25 ? 3 : 0;
+  }
+  return 0;
+}
+async function spin() {
+  if (spinning) return;
+  const mise = totalBet();
+  if (!mise) { toast('Place au moins un jeton'); return; }
+  if (mise > solde) { toast('Solde insuffisant'); return; }
+  spinning = true; $('#spin').disabled = true;
+  solde -= mise; save(); render(); lastBets = { ...bets };
 
-  tick();
-  timer = setInterval(tick, 1000);
+  const n = randInt(37), centre = ORDER.indexOf(n) * STEP + STEP / 2;
+  const dW = (((-centre - wR) % 360) + 360) % 360;
+  wR += 5 * 360 + dW;
+  bR = bR - 7 * 360 - (((bR % 360) + 360) % 360);
+  const t = 'transform 5.2s cubic-bezier(.15,.55,.1,1)';
+  $('#wheel').style.transition = t; $('#ring').style.transition = t;
+  $('#wheel').style.transform = 'rotate(' + wR + 'deg)';
+  $('#ring').style.transform = 'rotate(' + bR + 'deg)';
+  await sleep(5400);
+
+  let gain = 0;
+  for (const k in bets) gain += bets[k] * mult(k, n);
+  solde += gain; save();
+  const b = document.createElement('div');
+  b.className = 'b36 big ' + col(n); b.textContent = n;
+  const h = $('#hist'); h.prepend(b);
+  h.querySelectorAll('.big').forEach((e, i) => { if (i) e.classList.remove('big'); });
+  while (h.children.length > 12) h.lastChild.remove();
+  toast(gain > mise ? 'Gagné ! +' + fmt(gain - mise) : gain === mise ? 'Mise récupérée' : 'Perdu ' + fmt(mise - gain));
+  bets = {}; refreshBoard();
+  spinning = false; $('#spin').disabled = false; render();
 }
 
-afficher();
-// Si la page est rechargée pendant le chrono, on le reprend.
-if (localStorage.getItem("debutRecharge")) suivreRecharge();
+/* Pile ou face */
+async function flip(choix) {
+  if (spinning) return;
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  spinning = true; solde -= chip; save(); render();
+  const pile = randInt(2) === 0, cible = pile ? 0 : 180;
+  const cur = ((coinR % 360) + 360) % 360;
+  coinR += 1800 + (((cible - cur) % 360) + 360) % 360;
+  $('#coinEl').style.transform = 'rotateY(' + coinR + 'deg)';
+  await sleep(1900);
+  const gagne = (choix === 'pile') === pile;
+  if (gagne) solde += chip * 2;
+  save(); spinning = false; render();
+  toast((pile ? 'Pile' : 'Face') + ' — ' + (gagne ? 'Gagné ! +' : 'Perdu ') + fmt(chip));
+}
+
+/* Recharge : 30 s puis +10 € */
+function startRecharge() {
+  if (solde >= 1 && !localStorage.getItem('debutRecharge')) return;
+  if (!localStorage.getItem('debutRecharge')) localStorage.setItem('debutRecharge', String(Date.now()));
+  followRecharge();
+}
+function followRecharge() {
+  const btn = $('#recharge'), debut = parseInt(localStorage.getItem('debutRecharge'), 10);
+  if (!debut) return;
+  btn.disabled = true; clearInterval(rTimer); render();
+  const tick = () => {
+    const reste = Math.ceil((30000 - (Date.now() - debut)) / 1000);
+    if (reste > 0) { btn.textContent = 'Patiente ' + reste + ' s…'; return; }
+    clearInterval(rTimer); localStorage.removeItem('debutRecharge');
+    solde += 10; save(); btn.disabled = false; btn.textContent = 'Recharge +10 € (30 s)';
+    toast('+10 € récupérés !'); render();
+  };
+  tick(); rTimer = setInterval(tick, 1000);
+}
+
+drawWheel(); buildBoard(); buildChips(); refreshBoard(); render();
+if (localStorage.getItem('debutRecharge')) followRecharge();
 </script>
 </body>
 </html>

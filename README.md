@@ -24,3 +24,7 @@ Puis ouvrir http://localhost:8080
 4. Le site sera en ligne à `https://<ton-pseudo>.github.io/<nom-du-depot>/`.
 
 GitHub Pages n'héberge que des fichiers statiques : le serveur Go n'y tourne pas, d'où le dossier `docs/` séparé.
+
+## Version moderne (docs/)
+
+`docs/index.html` contient la nouvelle interface : roulette européenne avec roue animée, plateau de mise complet (numéros, couleurs, pair/impair, douzaines), pile ou face avec pièce 3D et recharge de 10 € toutes les 30 s. Elle tourne entièrement dans le navigateur.
