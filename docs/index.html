@@ -62,6 +62,26 @@ main{padding:20px clamp(12px,4vw,40px) 60px}
 .coin div{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center;font-size:3.2rem;font-weight:800;background:radial-gradient(circle at 30% 30%,#ffe08a,#c8912b);color:#5b3c05;border:7px solid #f5c451;box-shadow:inset 0 0 20px rgba(0,0,0,.25)}
 .coin .b{transform:rotateY(180deg)}
 .choice{display:flex;gap:12px;justify-content:center}
+nav{flex-wrap:wrap}
+.choice{flex-wrap:wrap}
+.table{background:radial-gradient(circle at 50% 30%,#14754a,#0b4a30);border:2px solid #c9a24a;border-radius:18px;padding:16px 10px;text-align:center;margin-bottom:6px}
+.hand{display:flex;justify-content:center;gap:8px;min-height:100px;margin:8px 0;flex-wrap:wrap}
+.hlabel{color:#cfe8da;font-size:.85rem;font-weight:700}
+.msg{min-height:28px;font-weight:800;font-size:1.1rem;margin:8px 0}
+.pcard{width:clamp(50px,15vw,64px);aspect-ratio:64/92;border-radius:9px;background:#fff;color:#111;position:relative;display:grid;place-items:center;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.45);user-select:none;transition:transform .15s}
+.pcard b{position:absolute;left:6px;top:4px;font-size:1rem;line-height:1}
+.pcard span{font-size:clamp(1.4rem,5vw,2rem)}
+.pcard.red{color:#c9262d}
+.pcard.back{background:repeating-linear-gradient(45deg,#2a3a8f 0 6px,#1d2a6b 6px 12px);border:3px solid #fff}
+.pcard.new{animation:deal .35s ease-out backwards;animation-delay:var(--d,0ms)}
+@keyframes deal{from{transform:translate(-70px,-50px) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
+.pcard.held{transform:translateY(-10px);outline:3px solid var(--gold)}
+.slot{text-align:center;cursor:pointer}
+.hold{height:18px;font-size:.7rem;color:var(--gold);font-weight:800;margin-top:6px}
+.pt{width:100%;max-width:340px;margin:14px auto 0;border-collapse:collapse;font-size:.85rem}
+.pt td{padding:4px 8px;border-bottom:1px solid var(--line)}
+.pt td:last-child{text-align:right}
+.pt tr.on{background:rgba(245,196,81,.25);color:var(--gold);font-weight:800}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:#111827;border:1px solid var(--gold);padding:12px 22px;border-radius:14px;font-weight:700;transition:.3s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{text-align:center;color:var(--mut);font-size:.8rem;padding-bottom:30px}
@@ -79,6 +99,8 @@ main{padding:20px clamp(12px,4vw,40px) 60px}
 <nav>
   <button class="on" data-tab="roulette">Roulette</button>
   <button data-tab="coin">Pile ou face</button>
+  <button data-tab="blackjack">Blackjack</button>
+  <button data-tab="poker">Poker</button>
 </nav>
 <main>
   <section id="roulette" class="layout">
@@ -113,6 +135,42 @@ main{padding:20px clamp(12px,4vw,40px) 60px}
         <button class="btn" onclick="flip('face')">Face</button>
       </div>
       <div class="hint" style="text-align:center">Mise = jeton sélectionné · gain 1:1</div>
+    </div>
+  </section>
+
+  <section id="blackjack" hidden>
+    <div class="card" style="max-width:560px;margin:auto">
+      <div class="table">
+        <div class="hlabel">Croupier <span id="dTot"></span></div>
+        <div class="hand" id="dHand"></div>
+        <div class="msg" id="bjMsg">Choisis ta mise et distribue</div>
+        <div class="hand" id="pHand"></div>
+        <div class="hlabel">Toi <span id="pTot"></span></div>
+      </div>
+      <div class="chips" id="chips3"></div>
+      <div class="choice">
+        <button class="btn" id="bjDeal" onclick="bjDeal()">Distribuer</button>
+        <button class="btn ghost" id="bjHit" onclick="bjHit()" disabled>Tirer</button>
+        <button class="btn ghost" id="bjStand" onclick="bjStand()" disabled>Rester</button>
+        <button class="btn ghost" id="bjDouble" onclick="bjDouble()" disabled>Doubler</button>
+      </div>
+      <div class="hint" style="text-align:center">Mise = jeton sélectionné · Blackjack paie 3:2 · le croupier reste à 17</div>
+    </div>
+  </section>
+
+  <section id="poker" hidden>
+    <div class="card" style="max-width:560px;margin:auto">
+      <div class="table">
+        <div class="hlabel">Video poker · Jacks or Better</div>
+        <div class="hand" id="pkHand"></div>
+        <div class="msg" id="pkMsg">Choisis ta mise et distribue</div>
+      </div>
+      <div class="chips" id="chips4"></div>
+      <div class="choice">
+        <button class="btn" id="pkDealBtn" onclick="pkDeal()">Distribuer</button>
+        <button class="btn ghost" id="pkDrawBtn" onclick="pkDraw()" disabled>Tirer</button>
+      </div>
+      <table class="pt" id="pt"></table>
     </div>
   </section>
 </main>
@@ -152,13 +210,12 @@ function render() {
 /* Onglets */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  $('#roulette').hidden = b.dataset.tab !== 'roulette';
-  $('#coin').hidden = b.dataset.tab !== 'coin';
+  document.querySelectorAll('main > section').forEach(sec => sec.hidden = sec.id !== b.dataset.tab);
 });
 
 /* Jetons */
 function buildChips() {
-  ['#chips', '#chips2'].forEach(sel => {
+  ['#chips', '#chips2', '#chips3', '#chips4'].forEach(sel => {
     const box = $(sel); box.innerHTML = '';
     CHIPS.forEach(v => {
       const b = document.createElement('button');
@@ -251,11 +308,7 @@ function frame(now) {
     let rel = anim.c + (anim.turns * 360 + anim.d) * Math.pow(1 - u, 3), r;
     if (u < 0.5) r = anim.fromIn ? R_IN + (R_OUT - R_IN) * smooth(u / 0.06) : R_OUT;
     else if (u < 0.72) r = R_OUT + (R_IN - R_OUT) * smooth((u - 0.5) / 0.22);
-    else {
-      const v = (u - 0.72) / 0.28, k = (1 - v) * (1 - v);
-      r = R_IN + 7 * k * Math.abs(Math.sin(v * Math.PI * 5));
-      rel += 13 * k * Math.sin(v * Math.PI * 6);
-    }
+    else r = R_IN;
     ballRel = rel; ballR = r;
     trail.push(ballPos()); if (trail.length > 9) trail.shift();
     if (u >= 1) {
@@ -420,7 +473,149 @@ function followRecharge() {
   tick(); rTimer = setInterval(tick, 1000);
 }
 
-initWheel(); buildBoard(); buildChips(); refreshBoard(); render();
+/* Cartes */
+const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'], SUITS = ['♠','♥','♦','♣'];
+function newDeck() {
+  const d = [];
+  for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) d.push({ r, s });
+  for (let i = d.length - 1; i > 0; i--) { const j = randInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function cardEl(c, isNew, hidden, extra) {
+  const cls = 'pcard' + (isNew ? ' new' : '') + (extra ? ' ' + extra : '');
+  if (hidden) return '<div class="' + cls + ' back"></div>';
+  return '<div class="' + cls + (c.s === 1 || c.s === 2 ? ' red' : '') + '"><b>' + RANKS[c.r - 2] + '</b><span>' + SUITS[c.s] + '</span></div>';
+}
+
+/* Blackjack */
+let bj = { deck: [], p: [], d: [], bet: 0, on: false, busy: false, sp: 0, sd: 0 };
+function bjVal(h) {
+  let t = 0, a = 0;
+  h.forEach(c => { if (c.r === 14) { a++; t += 11; } else t += Math.min(c.r, 10); });
+  while (t > 21 && a) { t -= 10; a--; }
+  return t;
+}
+function bjShow(hide) {
+  $('#pHand').innerHTML = bj.p.map((c, i) => cardEl(c, i >= bj.sp)).join('');
+  $('#dHand').innerHTML = bj.d.map((c, i) => cardEl(c, i >= bj.sd, hide && i === 1)).join('');
+  bj.sp = bj.p.length; bj.sd = bj.d.length;
+  $('#pTot').textContent = bj.p.length ? '— ' + bjVal(bj.p) : '';
+  $('#dTot').textContent = bj.d.length ? '— ' + (hide ? bjVal([bj.d[0]]) : bjVal(bj.d)) : '';
+}
+function bjButtons() {
+  const play = bj.on && !bj.busy;
+  $('#bjDeal').disabled = bj.on || bj.busy;
+  $('#bjHit').disabled = !play; $('#bjStand').disabled = !play;
+  $('#bjDouble').disabled = !(play && bj.p.length === 2 && solde >= bj.bet);
+}
+async function bjDeal() {
+  if (bj.on || bj.busy) return;
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  bj.busy = true; bj.bet = chip; solde -= chip; save(); render();
+  bj.deck = newDeck(); bj.p = []; bj.d = []; bj.sp = 0; bj.sd = 0;
+  $('#bjMsg').textContent = ''; bjButtons();
+  for (const t of ['p', 'd', 'p', 'd']) { bj[t].push(bj.deck.pop()); bjShow(true); await sleep(350); }
+  bj.on = true; bj.busy = false;
+  if (bjVal(bj.p) === 21 || bjVal(bj.d) === 21) return bjEnd();
+  $('#bjMsg').textContent = 'À toi de jouer'; bjButtons();
+}
+function bjHit() {
+  if (!bj.on || bj.busy) return;
+  bj.p.push(bj.deck.pop()); bjShow(true);
+  const v = bjVal(bj.p);
+  if (v > 21) return bjEnd();
+  if (v === 21) return bjStand();
+  bjButtons();
+}
+async function bjDouble() {
+  if (!bj.on || bj.busy || bj.p.length !== 2 || solde < bj.bet) return;
+  solde -= bj.bet; bj.bet *= 2; save(); render();
+  bj.p.push(bj.deck.pop()); bjShow(true);
+  bj.busy = true; bjButtons(); await sleep(500); bj.busy = false;
+  if (bjVal(bj.p) > 21) return bjEnd();
+  return bjStand();
+}
+async function bjStand() {
+  if (!bj.on || bj.busy) return;
+  bj.busy = true; bjButtons(); bjShow(false); await sleep(600);
+  while (bjVal(bj.d) < 17) { bj.d.push(bj.deck.pop()); bjShow(false); await sleep(650); }
+  bj.busy = false; return bjEnd();
+}
+function bjEnd() {
+  bj.on = false; bj.busy = false; bjShow(false);
+  const p = bjVal(bj.p), d = bjVal(bj.d);
+  const pbj = bj.p.length === 2 && p === 21, dbj = bj.d.length === 2 && d === 21;
+  let back = 0, msg;
+  if (pbj && !dbj) { back = bj.bet * 2.5; msg = 'Blackjack ! +' + fmt(bj.bet * 1.5); }
+  else if (p > 21) msg = 'Dépassé ! −' + fmt(bj.bet);
+  else if (dbj && !pbj) msg = 'Blackjack du croupier −' + fmt(bj.bet);
+  else if (d > 21 || p > d) { back = bj.bet * 2; msg = 'Gagné ! +' + fmt(bj.bet); }
+  else if (p === d) { back = bj.bet; msg = 'Égalité, mise rendue'; }
+  else msg = 'Perdu −' + fmt(bj.bet);
+  solde += back; save(); render();
+  $('#bjMsg').textContent = msg; toast(msg); bjButtons();
+}
+
+/* Video poker (Jacks or Better) */
+const PAY = [['Quinte flush royale', 800], ['Quinte flush', 50], ['Carré', 25], ['Full', 9], ['Couleur', 6],
+  ['Suite', 4], ['Brelan', 3], ['Double paire', 2], ['Paire de valets ou mieux', 1]];
+let pk = { deck: [], h: [], hold: [], fresh: [], on: false, bet: 0 };
+function pkEval(h) {
+  const rs = h.map(c => c.r).sort((a, b) => a - b), cnt = {};
+  rs.forEach(r => cnt[r] = (cnt[r] || 0) + 1);
+  const g = Object.entries(cnt).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const flush = h.every(c => c.s === h[0].s);
+  const straight = g.length === 5 && (rs[4] - rs[0] === 4 || rs.join() === '2,3,4,5,14');
+  if (straight && flush) return rs[0] === 10 ? 0 : 1;
+  if (g[0][0] === 4) return 2;
+  if (g[0][0] === 3 && g[1][0] === 2) return 3;
+  if (flush) return 4;
+  if (straight) return 5;
+  if (g[0][0] === 3) return 6;
+  if (g[0][0] === 2 && g[1][0] === 2) return 7;
+  if (g[0][0] === 2 && g[0][1] >= 11) return 8;
+  return -1;
+}
+function pkShow() {
+  const box = $('#pkHand');
+  if (!pk.h.length) { box.innerHTML = [0, 1, 2, 3, 4].map(() => cardEl(null, false, true)).join(''); return; }
+  box.innerHTML = pk.h.map((c, i) =>
+    '<div class="slot" style="--d:' + (i * 80) + 'ms" onclick="pkHold(' + i + ')">' +
+    cardEl(c, pk.fresh[i], false, pk.hold[i] ? 'held' : '') +
+    '<div class="hold">' + (pk.hold[i] ? 'GARDÉE' : '') + '</div></div>').join('');
+}
+function pkTable(k) {
+  $('#pt').innerHTML = PAY.map((r, i) => '<tr class="' + (i === k ? 'on' : '') + '"><td>' + r[0] + '</td><td>×' + r[1] + '</td></tr>').join('');
+}
+function pkButtons() { $('#pkDealBtn').disabled = pk.on; $('#pkDrawBtn').disabled = !pk.on; }
+function pkDeal() {
+  if (pk.on) return;
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  pk.bet = chip; solde -= chip; save(); render();
+  pk.deck = newDeck(); pk.h = [];
+  for (let i = 0; i < 5; i++) pk.h.push(pk.deck.pop());
+  pk.hold = [false, false, false, false, false]; pk.fresh = [true, true, true, true, true]; pk.on = true;
+  $('#pkMsg').textContent = 'Touche les cartes à garder, puis « Tirer »';
+  pkTable(-1); pkShow(); pkButtons();
+}
+function pkHold(i) {
+  if (!pk.on) return;
+  pk.hold[i] = !pk.hold[i]; pk.fresh = [false, false, false, false, false]; pkShow();
+}
+function pkDraw() {
+  if (!pk.on) return;
+  pk.fresh = pk.hold.map(h => !h);
+  pk.h = pk.h.map((c, i) => pk.hold[i] ? c : pk.deck.pop());
+  pk.hold = [false, false, false, false, false]; pk.on = false;
+  const k = pkEval(pk.h), back = k >= 0 ? pk.bet * PAY[k][1] : 0;
+  solde += back; save(); render();
+  const msg = k < 0 ? 'Perdu −' + fmt(pk.bet)
+    : back > pk.bet ? PAY[k][0] + ' ! +' + fmt(back - pk.bet) : 'Paire de valets : mise rendue';
+  $('#pkMsg').textContent = msg; toast(msg);
+  pkTable(k); pkShow(); pkButtons();
+}
+
+initWheel(); pkShow(); pkTable(-1); bjButtons(); buildBoard(); buildChips(); refreshBoard(); render();
 if (localStorage.getItem('debutRecharge')) followRecharge();
 </script>
 </body>
