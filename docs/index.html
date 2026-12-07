@@ -28,10 +28,7 @@ main{padding:20px clamp(12px,4vw,40px) 60px}
 .layout{display:grid;gap:20px;grid-template-columns:1fr}
 @media(min-width:960px){.layout{grid-template-columns:400px minmax(0,1fr)}}
 .stage{position:relative;width:360px;height:360px;margin:6px auto 0;max-width:100%}
-.stage canvas,.ring{position:absolute;inset:0}
-#wheel{transform:rotate(0)}
-.ring{pointer-events:none}
-.ball{position:absolute;left:50%;top:22px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bbb);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
 .pointer{position:absolute;left:50%;top:-6px;margin-left:-9px;border:9px solid transparent;border-top:14px solid var(--gold);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .res{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px 0 4px;flex-wrap:wrap;min-height:34px}
 .b36{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800;color:#fff}
@@ -40,13 +37,23 @@ main{padding:20px clamp(12px,4vw,40px) 60px}
 .chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .chip{width:50px;height:50px;border-radius:50%;border:4px dashed rgba(255,255,255,.75);font-weight:800;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .15s}
 .chip.on{transform:translateY(-5px) scale(1.1);outline:3px solid var(--gold)}
-.board{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;background:var(--felt);padding:10px;border-radius:14px;border:2px solid #c9a24a}
+.board{--cs:clamp(18px,5.2vw,30px);display:grid;grid-template-columns:repeat(12,1fr);gap:4px;background:var(--felt);padding:10px;border-radius:14px;border:2px solid #c9a24a}
 .cell{position:relative;border:1px solid rgba(255,255,255,.35);border-radius:6px;min-height:42px;font-weight:700;color:#fff;background:transparent;font-size:clamp(.7rem,1.6vw,.95rem);padding:0}
 .cell:hover{filter:brightness(1.3)}
 .cell.red{background:var(--red)}.cell.black{background:#17171a}.cell.green{background:#12804f}
 .cell.span4{grid-column:span 4}.cell.span2{grid-column:span 2}.cell.all{grid-column:1/-1}
 .cell i{position:absolute;right:2px;top:2px;min-width:20px;height:20px;border-radius:10px;background:#fff;color:#111;font-size:.65rem;font-style:normal;display:none;place-items:center;padding:0 4px;box-shadow:0 2px 5px rgba(0,0,0,.5)}
 .cell.has i{display:grid}
+.cell.has span{opacity:.4}
+.stack{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;left:50%;width:var(--cs);height:var(--cs);margin-left:calc(var(--cs)/-2);border-radius:50%;border:3px dashed rgba(255,255,255,.85);box-shadow:0 2px 3px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.2);display:grid;place-items:center;font-size:calc(var(--cs)*.36);font-weight:800;color:#fff}
+.pc.new{animation:drop .38s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes drop{from{transform:translateY(-34px) scale(1.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold);filter:brightness(1.25)}}
+.cell.win{animation:pulse .9s ease-in-out infinite}
+.cell.hit{box-shadow:0 0 0 3px var(--gold)}
+.cell.lost .stack{opacity:.3;filter:grayscale(1);transition:.4s}
+.board.locked .cell{cursor:default}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .bar .acts{display:flex;gap:8px;flex-wrap:wrap}
 .hint{color:var(--mut);font-size:.8rem;margin-top:8px}
@@ -78,7 +85,6 @@ main{padding:20px clamp(12px,4vw,40px) 60px}
     <div class="card">
       <div class="stage">
         <canvas id="wheel"></canvas>
-        <div class="ring" id="ring"><div class="ball"></div></div>
         <div class="pointer"></div>
       </div>
       <div class="res" id="hist"></div>
@@ -122,7 +128,7 @@ const CHIPS = [1,5,10,25,100];
 const CHIP_COL = {1:'#6b7280',5:'#c9262d',10:'#2563eb',25:'#16a34a',100:'#111827'};
 
 let solde = (() => { const v = parseFloat(localStorage.getItem('solde')); return isNaN(v) ? 100 : v; })();
-let chip = 5, bets = {}, lastBets = {}, spinning = false, wR = 0, bR = 0, coinR = 0, rTimer = null;
+let chip = 5, bets = {}, lastBets = {}, spinning = false, wR = 0, coinR = 0, rTimer = null;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt = n => n.toLocaleString('fr-FR') + ' €';
@@ -164,12 +170,20 @@ function buildChips() {
   });
 }
 
-/* Roue */
-function drawWheel() {
-  const S = 360, dpr = window.devicePixelRatio || 1, c = $('#wheel');
-  c.width = S * dpr; c.height = S * dpr; c.style.width = S + 'px'; c.style.height = S + 'px';
-  const x = c.getContext('2d'); x.scale(dpr, dpr);
-  const m = S / 2;
+/* Roue : canvas + animation image par image */
+const S = 360, M = S / 2, DPR = window.devicePixelRatio || 1;
+const R_OUT = 171, R_IN = 152;
+const wheelCv = $('#wheel'), wctx = wheelCv.getContext('2d');
+let wheelImg = null, ballOn = false, ballRel = 0, ballR = R_IN, winIdx = null;
+let anim = null, trail = [], idleV = 0, lastT = performance.now();
+const rad = d => d * Math.PI / 180;
+const smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+
+function buildWheelImg() {
+  const c = document.createElement('canvas');
+  c.width = S * DPR; c.height = S * DPR;
+  const x = c.getContext('2d'); x.scale(DPR, DPR);
+  const m = M;
   let g = x.createRadialGradient(m, m, 150, m, m, 180);
   g.addColorStop(0, '#6b4a2b'); g.addColorStop(1, '#2a1a0c');
   x.fillStyle = g; x.beginPath(); x.arc(m, m, 180, 0, 7); x.fill();
@@ -196,6 +210,70 @@ function drawWheel() {
   g = x.createRadialGradient(m - 6, m - 6, 2, m, m, 28);
   g.addColorStop(0, '#fff2c0'); g.addColorStop(1, '#c8912b');
   x.fillStyle = g; x.beginPath(); x.arc(m, m, 26, 0, 7); x.fill();
+  return c;
+}
+
+function ballPos() {
+  const a = rad(wR + ballRel);
+  return { x: M + ballR * Math.sin(a), y: M - ballR * Math.cos(a) };
+}
+
+function draw(now) {
+  wctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  wctx.clearRect(0, 0, S, S);
+  wctx.save(); wctx.translate(M, M); wctx.rotate(rad(wR));
+  wctx.drawImage(wheelImg, -M, -M, S, S);
+  if (winIdx !== null) {
+    const a0 = rad(-90 + winIdx * STEP), a1 = rad(-90 + (winIdx + 1) * STEP);
+    wctx.beginPath(); wctx.arc(0, 0, 166, a0, a1); wctx.arc(0, 0, 118, a1, a0, true); wctx.closePath();
+    wctx.strokeStyle = 'rgba(255,224,130,' + (0.7 + 0.3 * Math.sin(now / 160)) + ')';
+    wctx.lineWidth = 3; wctx.stroke();
+  }
+  wctx.restore();
+  if (!ballOn) return;
+  trail.forEach((p, i) => {
+    const f = (i + 1) / trail.length;
+    wctx.fillStyle = 'rgba(255,255,255,' + (f * 0.28) + ')';
+    wctx.beginPath(); wctx.arc(p.x, p.y, 2 + f * 4, 0, 7); wctx.fill();
+  });
+  const p = ballPos();
+  wctx.fillStyle = 'rgba(0,0,0,.4)'; wctx.beginPath(); wctx.arc(p.x + 2, p.y + 3, 6.5, 0, 7); wctx.fill();
+  const g = wctx.createRadialGradient(p.x - 2, p.y - 2, 1, p.x, p.y, 7);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#b9bfcc');
+  wctx.fillStyle = g; wctx.beginPath(); wctx.arc(p.x, p.y, 6.5, 0, 7); wctx.fill();
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (anim) {
+    const u = Math.min(1, (now - anim.t0) / anim.T);
+    wR = anim.w0 + anim.W * (1 - Math.pow(1 - u, 3.2));
+    let rel = anim.c + (anim.turns * 360 + anim.d) * Math.pow(1 - u, 3), r;
+    if (u < 0.5) r = anim.fromIn ? R_IN + (R_OUT - R_IN) * smooth(u / 0.06) : R_OUT;
+    else if (u < 0.72) r = R_OUT + (R_IN - R_OUT) * smooth((u - 0.5) / 0.22);
+    else {
+      const v = (u - 0.72) / 0.28, k = (1 - v) * (1 - v);
+      r = R_IN + 7 * k * Math.abs(Math.sin(v * Math.PI * 5));
+      rel += 13 * k * Math.sin(v * Math.PI * 6);
+    }
+    ballRel = rel; ballR = r;
+    trail.push(ballPos()); if (trail.length > 9) trail.shift();
+    if (u >= 1) {
+      ballRel = anim.c; ballR = R_IN; trail = []; idleV = 0;
+      const done = anim.done; anim = null; done();
+    }
+  } else {
+    idleV += (7 - idleV) * Math.min(1, dt * 1.2);
+    wR += idleV * dt;
+  }
+  draw(now);
+  requestAnimationFrame(frame);
+}
+
+function initWheel() {
+  wheelCv.width = S * DPR; wheelCv.height = S * DPR;
+  wheelImg = buildWheelImg();
+  requestAnimationFrame(frame);
 }
 
 /* Plateau */
@@ -204,7 +282,7 @@ function buildBoard() {
   const add = (key, label, cls) => {
     const d = document.createElement('button');
     d.className = 'cell ' + cls; d.dataset.key = key;
-    d.innerHTML = '<span>' + label + '</span><i></i>';
+    d.innerHTML = '<span>' + label + '</span><i></i><div class="stack"></div>';
     d.onclick = () => addBet(key);
     d.oncontextmenu = e => { e.preventDefault(); removeBet(key); };
     board.appendChild(d);
@@ -216,17 +294,29 @@ function buildBoard() {
   add('black', 'Noir', 'span2 black'); add('odd', 'Impair', 'span2'); add('high', '19-36', 'span2');
 }
 const totalBet = () => Object.values(bets).reduce((a, b) => a + b, 0);
-function refreshBoard() {
+function stackOf(a) {
+  const out = [];
+  for (const d of [100, 25, 10, 5, 1]) while (a >= d && out.length < 60) { out.push(d); a -= d; }
+  return out.slice(0, 6);
+}
+function refreshBoard(newKey) {
   document.querySelectorAll('.cell').forEach(c => {
-    const v = bets[c.dataset.key] || 0;
+    const k = c.dataset.key, v = bets[k] || 0;
     c.classList.toggle('has', v > 0); c.querySelector('i').textContent = v;
+    if (c._v !== v) {
+      c._v = v;
+      const chips = stackOf(v);
+      c.querySelector('.stack').innerHTML = chips.map((d, i) =>
+        '<div class="pc' + (k === newKey && i === chips.length - 1 ? ' new' : '') + '" style="background:' +
+        CHIP_COL[d] + ';bottom:' + (6 + i * 3) + 'px">' + d + '</div>').join('');
+    }
   });
   $('#total').textContent = fmt(totalBet());
 }
 function addBet(k) {
   if (spinning) return;
   if (totalBet() + chip > solde) { toast('Solde insuffisant'); return; }
-  bets[k] = (bets[k] || 0) + chip; refreshBoard();
+  bets[k] = (bets[k] || 0) + chip; refreshBoard(k);
 }
 function removeBet(k) {
   if (spinning || !bets[k]) return;
@@ -261,30 +351,37 @@ async function spin() {
   const mise = totalBet();
   if (!mise) { toast('Place au moins un jeton'); return; }
   if (mise > solde) { toast('Solde insuffisant'); return; }
-  spinning = true; $('#spin').disabled = true;
+  spinning = true; $('#spin').disabled = true; $('#board').classList.add('locked');
   solde -= mise; save(); render(); lastBets = { ...bets };
 
-  const n = randInt(37), centre = ORDER.indexOf(n) * STEP + STEP / 2;
-  const dW = (((-centre - wR) % 360) + 360) % 360;
-  wR += 5 * 360 + dW;
-  bR = bR - 7 * 360 - (((bR % 360) + 360) % 360);
-  const t = 'transform 5.2s cubic-bezier(.15,.55,.1,1)';
-  $('#wheel').style.transition = t; $('#ring').style.transition = t;
-  $('#wheel').style.transform = 'rotate(' + wR + 'deg)';
-  $('#ring').style.transform = 'rotate(' + bR + 'deg)';
-  await sleep(5400);
+  const n = randInt(37), idx = ORDER.indexOf(n), c = idx * STEP + STEP / 2;
+  winIdx = null;
+  if (!ballOn) { ballOn = true; ballRel = c; ballR = R_OUT; }
+  const d = (((ballRel - c) % 360) + 360) % 360;
+  await new Promise(done => {
+    anim = { t0: performance.now(), T: 7500, w0: wR, W: 720 + randInt(360), c, d, turns: 7, fromIn: ballR < R_OUT - 1, done };
+  });
 
   let gain = 0;
   for (const k in bets) gain += bets[k] * mult(k, n);
-  solde += gain; save();
+  solde += gain; save(); render();
+  winIdx = idx;
   const b = document.createElement('div');
   b.className = 'b36 big ' + col(n); b.textContent = n;
   const h = $('#hist'); h.prepend(b);
   h.querySelectorAll('.big').forEach((e, i) => { if (i) e.classList.remove('big'); });
   while (h.children.length > 12) h.lastChild.remove();
+  document.querySelectorAll('.cell').forEach(el => {
+    const k = el.dataset.key;
+    if (bets[k]) el.classList.add(mult(k, n) > 0 ? 'win' : 'lost');
+  });
+  $('.cell[data-key="n' + n + '"]').classList.add('hit');
   toast(gain > mise ? 'Gagné ! +' + fmt(gain - mise) : gain === mise ? 'Mise récupérée' : 'Perdu ' + fmt(mise - gain));
+  await sleep(2400);
+
+  document.querySelectorAll('.cell').forEach(el => el.classList.remove('win', 'lost', 'hit'));
   bets = {}; refreshBoard();
-  spinning = false; $('#spin').disabled = false; render();
+  spinning = false; $('#spin').disabled = false; $('#board').classList.remove('locked'); render();
 }
 
 /* Pile ou face */
@@ -323,7 +420,7 @@ function followRecharge() {
   tick(); rTimer = setInterval(tick, 1000);
 }
 
-drawWheel(); buildBoard(); buildChips(); refreshBoard(); render();
+initWheel(); buildBoard(); buildChips(); refreshBoard(); render();
 if (localStorage.getItem('debutRecharge')) followRecharge();
 </script>
 </body>
