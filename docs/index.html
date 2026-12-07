@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casino virtuel</title>
+  <style>
+    body { font-family: sans-serif; background: #12261b; color: #fff; text-align: center; padding: 40px 10px; }
+    #solde { font-size: 2rem; margin: 20px; }
+    button { padding: 10px 20px; margin: 5px; font-size: 1rem; cursor: pointer; }
+    input { padding: 10px; width: 100px; font-size: 1rem; }
+    #message { min-height: 30px; font-size: 1.3rem; }
+    #recharge { display: none; margin-top: 30px; }
+    small { opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>🎰 Casino virtuel</h1>
+  <small>Jetons fictifs sans aucune valeur réelle. Ce n'est pas de l'argent.</small>
+
+  <div id="solde">Solde : 0 €</div>
+  <div id="message"></div>
+
+  <div>
+    <input type="number" id="mise" value="10" min="1">
+    <button onclick="miser('pile')">Pile</button>
+    <button onclick="miser('face')">Face</button>
+  </div>
+
+  <div id="recharge">
+    <p>Solde trop bas !</p>
+    <button id="btnRecharge" onclick="lancerRecharge()">Récupérer 10 € (30 s)</button>
+  </div>
+
+<script>
+// Version statique pour GitHub Pages : tout tourne dans le navigateur.
+// Le solde est gardé dans localStorage (propre à chaque visiteur).
+const SOLDE_INITIAL = 100;
+const SEUIL_RECHARGE = 1;
+const GAIN_RECHARGE = 10;
+const DELAI_RECHARGE_MS = 30000;
+
+let timer = null;
+
+function lireSolde() {
+  const v = localStorage.getItem("solde");
+  return v === null ? SOLDE_INITIAL : parseFloat(v);
+}
+
+function ecrireSolde(s) {
+  localStorage.setItem("solde", String(s));
+}
+
+function pileOuFace() {
+  const buf = new Uint8Array(1);
+  crypto.getRandomValues(buf);
+  return buf[0] % 2 === 0;
+}
+
+function afficher() {
+  const solde = lireSolde();
+  document.getElementById("solde").textContent = "Solde : " + solde.toFixed(2) + " €";
+  document.getElementById("recharge").style.display = solde < SEUIL_RECHARGE ? "block" : "none";
+}
+
+function message(txt) {
+  document.getElementById("message").textContent = txt;
+}
+
+function miser(choix) {
+  const mise = parseFloat(document.getElementById("mise").value);
+  const solde = lireSolde();
+
+  if (!(mise > 0) || mise > solde) {
+    message("Mise invalide");
+    return;
+  }
+
+  const gagne = (choix === "pile") === pileOuFace();
+  ecrireSolde(gagne ? solde + mise : solde - mise);
+  message(gagne ? "Gagné !" : "Perdu !");
+  afficher();
+}
+
+function lancerRecharge() {
+  if (lireSolde() >= SEUIL_RECHARGE) return;
+  if (!localStorage.getItem("debutRecharge")) {
+    localStorage.setItem("debutRecharge", String(Date.now()));
+  }
+  suivreRecharge();
+}
+
+function suivreRecharge() {
+  const btn = document.getElementById("btnRecharge");
+  const debut = parseInt(localStorage.getItem("debutRecharge"), 10);
+  if (!debut) return;
+
+  btn.disabled = true;
+  clearInterval(timer);
+
+  const tick = () => {
+    const reste = Math.ceil((DELAI_RECHARGE_MS - (Date.now() - debut)) / 1000);
+    if (reste > 0) {
+      btn.textContent = "Attends " + reste + " s...";
+      return;
+    }
+    clearInterval(timer);
+    localStorage.removeItem("debutRecharge");
+    ecrireSolde(lireSolde() + GAIN_RECHARGE);
+    btn.disabled = false;
+    btn.textContent = "Récupérer 10 € (30 s)";
+    message("+10 € récupérés !");
+    afficher();
+  };
+
+  tick();
+  timer = setInterval(tick, 1000);
+}
+
+afficher();
+// Si la page est rechargée pendant le chrono, on le reprend.
+if (localStorage.getItem("debutRecharge")) suivreRecharge();
+</script>
+</body>
+</html>

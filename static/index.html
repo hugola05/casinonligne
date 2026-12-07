@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Casino virtuel</title>
+  <style>
+    body { font-family: sans-serif; background: #12261b; color: #fff; text-align: center; padding-top: 40px; }
+    #solde { font-size: 2rem; margin: 20px; }
+    button { padding: 10px 20px; margin: 5px; font-size: 1rem; cursor: pointer; }
+    input { padding: 10px; width: 100px; font-size: 1rem; }
+    #message { height: 30px; font-size: 1.3rem; }
+    #recharge { display: none; margin-top: 30px; }
+    small { opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>🎰 Casino virtuel</h1>
+  <small>Jetons fictifs sans aucune valeur réelle</small>
+
+  <div id="solde">Solde : 0 €</div>
+  <div id="message"></div>
+
+  <div>
+    <input type="number" id="mise" value="10" min="1">
+    <button onclick="miser('pile')">Pile</button>
+    <button onclick="miser('face')">Face</button>
+  </div>
+
+  <div id="recharge">
+    <p>Solde trop bas !</p>
+    <button id="btnRecharge" onclick="lancerRecharge()">Récupérer 10 € (30 s)</button>
+  </div>
+
+<script>
+let timer = null;
+
+async function appel(url, options) {
+  const res = await fetch(url, options);
+  return res.json();
+}
+
+function afficher(data) {
+  document.getElementById("solde").textContent = "Solde : " + data.solde.toFixed(2) + " €";
+  document.getElementById("recharge").style.display = data.solde < 1 ? "block" : "none";
+}
+
+async function chargerSolde() {
+  afficher(await appel("/api/solde"));
+}
+
+async function miser(choix) {
+  const mise = parseFloat(document.getElementById("mise").value);
+  const data = await appel("/api/miser", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mise, choix })
+  });
+  document.getElementById("message").textContent = data.message;
+  afficher(data);
+}
+
+async function lancerRecharge() {
+  const btn = document.getElementById("btnRecharge");
+  const data = await appel("/api/recharge/debut", { method: "POST" });
+  if (data.message !== "recharge lancée") return;
+
+  btn.disabled = true;
+  let reste = data.reste;
+  btn.textContent = "Attends " + reste + " s...";
+
+  timer = setInterval(async () => {
+    reste--;
+    if (reste > 0) {
+      btn.textContent = "Attends " + reste + " s...";
+      return;
+    }
+    clearInterval(timer);
+    const res = await appel("/api/recharge/recuperer", { method: "POST" });
+    document.getElementById("message").textContent = res.message;
+    btn.disabled = false;
+    btn.textContent = "Récupérer 10 € (30 s)";
+    afficher(res);
+  }, 1000);
+}
+
+chargerSolde();
+</script>
+</body>
+</html>
