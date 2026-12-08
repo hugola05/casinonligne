@@ -34,3 +34,5 @@ Jeux ajoutés : blackjack (3:2, le croupier reste à 17, doublement possible) et
 Menu principal : l'accueil propose les quatre jeux sous forme de tuiles illustrées (dessins en CSS, aucune image externe). Le bouton « ← Menu » du haut permet d'y revenir.
 
 Machine à sous : 3 rouleaux, levier à baisser, ligne du milieu. Trois 7 = jackpot (×500 la mise), puis 💎 ×100, ⭐ ×40, 🔔 ×20, 🍋 ×10, 🍒 ×8 ; deux cerises rendent la mise.
+
+Nouveaux jeux : Texas Hold'em (contre 2 adversaires virtuels), Baccarat, Craps (Pass / Don't pass), Sic Bo, Money Wheel et Keno. Le Video Poker était déjà présent.

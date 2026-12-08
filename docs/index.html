@@ -148,6 +148,20 @@ nav{flex-wrap:wrap}
 .machine.jp{animation:flash .5s infinite}
 .coin-fall{position:fixed;top:-40px;font-size:1.8rem;pointer-events:none;z-index:20;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.big{font-size:4.2rem;animation:flo 3s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+@keyframes flo{50%{transform:translateY(-8px) rotate(4deg)}}
+.dice{display:flex;gap:14px;justify-content:center;font-size:4rem;line-height:1;margin:10px 0}
+.dice span{background:#fff;color:#111;border-radius:14px;padding:4px 6px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.bb{min-width:78px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:700}
+.bb.on{border-color:var(--gold);background:rgba(245,196,81,.2)}
+.bb i{display:block;font-style:normal;font-size:.8rem;color:var(--gold);min-height:1em}
+.kg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0}
+.kg button{padding:9px 0;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:.85rem}
+.kg .p{background:#2563eb;border-color:#fff}.kg .h{background:#16a34a;border-color:#fff}.kg .d{background:#3a2a05;color:var(--gold)}
+.wrap{position:relative;width:276px;margin:14px auto}
+.wrap::before{content:"";position:absolute;left:50%;top:-6px;margin-left:-11px;border:11px solid transparent;border-top:20px solid var(--gold);z-index:2}
+.wheel{width:276px;height:276px;border-radius:50%;border:6px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 46px rgba(0,0,0,.0)}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:#111827;border:1px solid var(--gold);padding:12px 22px;border-radius:14px;font-weight:700;transition:.3s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{text-align:center;color:var(--mut);font-size:.8rem;padding-bottom:30px}
@@ -191,7 +205,7 @@ nav{flex-wrap:wrap}
           <div class="mc r" style="--a:14"><b>K</b><span>♥</span></div>
           <div class="mc r" style="--a:28"><b>A</b><span>♥</span></div>
         </div>
-        <div class="tt"><em>Jouer →</em><b>Poker</b><span>Video poker · jusqu'à ×800</span></div>
+        <div class="tt"><em>Jouer →</em><b>Video Poker</b><span>Garde, tire, encaisse · jusqu'à ×800</span></div>
       </button>
       <button class="tile" onclick="show('slots')">
         <div class="art a5">
@@ -299,6 +313,44 @@ nav{flex-wrap:wrap}
       <div class="hint" style="text-align:center">Mise = jeton sélectionné · ligne du milieu · le jackpot dépend de ta mise</div>
     </div>
   </section>
+
+  <section id="holdem" hidden><div class="card" style="max-width:600px;margin:auto">
+    <div class="table"><div id="txBots" style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap"></div>
+      <div class="hlabel">Pot : <b id="txPot">0 €</b></div><div class="hand" id="txBd"></div>
+      <div class="msg" id="txMsg">Mise de départ = jeton choisi. Nouvelle main ?</div>
+      <div class="hand" id="txMe"></div><div class="hlabel">Toi</div></div>
+    <div class="chips"></div>
+    <div class="choice"><button class="btn" id="txGo" onclick="txStart()">Nouvelle main</button><button class="btn ghost" id="txA" onclick="txAct('check')" disabled>Parole</button><button class="btn ghost" id="txB" onclick="txAct('bet')" disabled>Miser</button><button class="btn ghost" id="txF" onclick="txAct('fold')" disabled>Se coucher</button></div>
+    <div class="hint" style="text-align:center">Ante et mise fixes = jeton · 4 tours : préflop, flop, turn, river · 2 adversaires</div></div></section>
+
+  <section id="baccarat" hidden><div class="card" style="max-width:560px;margin:auto">
+    <div class="table"><div class="hlabel">Banquier <span id="bcBt"></span></div><div class="hand" id="bcB"></div><div class="msg" id="bcMsg">Choisis ton pari</div><div class="hand" id="bcP"></div><div class="hlabel">Joueur <span id="bcPt"></span></div></div>
+    <div class="btns" id="bcSide"><button class="bb on" data-s="P" onclick="bcSide('P')">Joueur<i>×2</i></button><button class="bb" data-s="T" onclick="bcSide('T')">Égalité<i>×9</i></button><button class="bb" data-s="B" onclick="bcSide('B')">Banquier<i>×1,95</i></button></div>
+    <div class="chips"></div><div class="choice"><button class="btn" id="bcBtn" onclick="bcGo()">Distribuer</button></div></div></section>
+
+  <section id="craps" hidden><div class="card" style="max-width:520px;margin:auto">
+    <div class="table"><div class="hlabel">Point : <b id="crPt">—</b></div><div class="dice" id="crDice"><span>⚀</span><span>⚀</span></div><div class="msg" id="crMsg">Choisis ton pari puis lance</div></div>
+    <div class="btns" id="crSide"><button class="bb on" data-s="pass" onclick="crSide('pass')">Pass line<i>1:1</i></button><button class="bb" data-s="dont" onclick="crSide('dont')">Don't pass<i>1:1</i></button></div>
+    <div class="chips"></div><div class="choice"><button class="btn" id="crBtn" onclick="crRoll()">Lancer les dés</button></div>
+    <div class="hint" style="text-align:center">Pass : 7/11 gagne, 2/3/12 perd, sinon refais ton point avant le 7 (Don't pass = l'inverse, 12 = égalité)</div></div></section>
+
+  <section id="sicbo" hidden><div class="card" style="max-width:600px;margin:auto">
+    <div class="table"><div class="dice" id="sbDice"><span>⚀</span><span>⚀</span><span>⚀</span></div><div class="msg" id="sbMsg">Place tes mises</div></div>
+    <div class="btns" id="sbBoard"></div><div class="chips"></div>
+    <div class="bar"><div class="pill"><small>Mise</small><span id="sbTot">0 €</span></div><div class="acts"><button class="btn ghost" onclick="sbClear()">Effacer</button><button class="btn" id="sbBtn" onclick="sbRoll()">Lancer</button></div></div>
+    <div class="hint">Clic = miser · clic droit = retirer · numéro : ×(1 + nb de dés identiques) · Petit/Grand 1:1 (perdent sur triple) · Triple ×30</div></div></section>
+
+  <section id="mwheel" hidden><div class="card" style="max-width:600px;margin:auto">
+    <div class="wrap"><div class="wheel" id="mw"></div></div><div class="msg" id="mwMsg" style="text-align:center">Place tes mises</div>
+    <div class="btns" id="mwBoard"></div><div class="chips"></div>
+    <div class="bar"><div class="pill"><small>Mise</small><span id="mwTot">0 €</span></div><div class="acts"><button class="btn ghost" onclick="mwClear()">Effacer</button><button class="btn" id="mwBtn" onclick="mwSpin()">Tourner la roue</button></div></div>
+    <div class="hint">Clic = miser · clic droit = retirer · 54 cases : 24×1, 15×2, 7×5, 4×10, 2×20, Joker et Logo ×40</div></div></section>
+
+  <section id="keno" hidden><div class="card" style="max-width:600px;margin:auto">
+    <div class="msg" id="knMsg" style="text-align:center">Choisis 1 à 10 numéros</div><div class="kg" id="kg"></div>
+    <div class="hint" id="knPt" style="text-align:center;min-height:1.2em"></div><div class="chips"></div>
+    <div class="choice"><button class="btn ghost" onclick="knClear()">Effacer</button><button class="btn ghost" onclick="knRand()">Au hasard (5)</button><button class="btn" id="knBtn" onclick="knGo()">Tirer 20 numéros</button></div>
+    <div class="hint" style="text-align:center">Plus tu choisis de numéros, plus les gains sont gros… et rares</div></div></section>
 </main>
 <div class="foot">Jetons fictifs sans aucune valeur réelle. Aucun argent n'est utilisé.</div>
 <div id="toast"></div>
@@ -342,8 +394,8 @@ function show(id) {
 
 /* Jetons */
 function buildChips() {
-  ['#chips', '#chips2', '#chips3', '#chips4', '#chips5'].forEach(sel => {
-    const box = $(sel); box.innerHTML = '';
+  document.querySelectorAll('.chips').forEach(box => {
+    box.innerHTML = '';
     CHIPS.forEach(v => {
       const b = document.createElement('button');
       b.className = 'chip' + (v === chip ? ' on' : '');
@@ -816,6 +868,301 @@ async function slPull() {
   $('#slMsg').textContent = msg; toast(msg);
   slBusy = false; $('#slBtn').disabled = false; $('#lever').classList.remove('off');
 }
+
+/* ===== Outils communs ===== */
+const sumB = o => Object.values(o).reduce((a, c) => a + c, 0);
+const DF = v => '⚀⚁⚂⚃⚄⚅'[v - 1];
+async function rollDice(box, n) {
+  const out = Array.from({ length: n }, () => randInt(6) + 1);
+  const face = v => '<span>' + DF(v) + '</span>';
+  for (let i = 0; i < 9; i++) { box.innerHTML = out.map(() => face(randInt(6) + 1)).join(''); await sleep(80 + i * 15); }
+  box.innerHTML = out.map(face).join('');
+  return out;
+}
+function mkBoard(id, items, st, lock, tot) {
+  const box = $(id);
+  const draw = () => {
+    box.innerHTML = items.map(([k, l]) => '<button class="bb' + (st[k] ? ' on' : '') + '" data-k="' + k + '">' + l + '<i>' + (st[k] ? fmt(st[k]) : '') + '</i></button>').join('');
+    $(tot).textContent = fmt(sumB(st));
+  };
+  box.onclick = e => {
+    const b = e.target.closest('.bb'); if (!b || lock()) return;
+    if (sumB(st) + chip > solde) { toast('Solde insuffisant'); return; }
+    st[b.dataset.k] = (st[b.dataset.k] || 0) + chip; draw();
+  };
+  box.oncontextmenu = e => { e.preventDefault(); const b = e.target.closest('.bb'); if (b && !lock()) { delete st[b.dataset.k]; draw(); } };
+  draw(); return draw;
+}
+
+/* ===== Texas Hold'em ===== */
+const HN = ['Carte haute', 'Une paire', 'Double paire', 'Brelan', 'Suite', 'Couleur', 'Full', 'Carré', 'Quinte flush'];
+function hs(h) {
+  const rs = h.map(c => c.r).sort((a, b) => b - a), cnt = {};
+  rs.forEach(r => cnt[r] = (cnt[r] || 0) + 1);
+  const g = Object.entries(cnt).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const fl = h.every(c => c.s === h[0].s);
+  let st = g.length === 5 && rs[0] - rs[4] === 4, hi = rs[0];
+  if (g.length === 5 && rs.join() === '14,5,4,3,2') { st = true; hi = 5; }
+  const k = st ? [hi] : g.map(x => x[1]);
+  while (k.length < 5) k.push(0);
+  const cat = st && fl ? 8 : g[0][0] === 4 ? 7 : g[0][0] === 3 && g[1][0] === 2 ? 6 : fl ? 5 : st ? 4 : g[0][0] === 3 ? 3 : g[0][0] === 2 && g[1][0] === 2 ? 2 : g[0][0] === 2 ? 1 : 0;
+  return k.reduce((a, r) => a * 15 + r, cat);
+}
+function best(cs) {
+  if (cs.length === 5) return hs(cs);
+  let m = 0; for (let i = 0; i < cs.length; i++) m = Math.max(m, best(cs.filter((_, x) => x !== i)));
+  return m;
+}
+const tcat = sc => Math.floor(sc / 759375);
+let tx = null;
+function txStr(i) {
+  const hc = tx.h[i], b = tx.bd;
+  if (b.length < 3) { const [x, y] = hc.map(c => c.r); return (x === y ? .55 : 0) + (x + y) / 40 + (hc[0].s === hc[1].s ? .05 : 0) + Math.random() * .1; }
+  return [.2, .5, .68, .78, .84, .88, .93, .97, 1][tcat(best(hc.concat(b)))] + Math.random() * .1 - .05;
+}
+const txMsg = t => { $('#txMsg').textContent = t; };
+function txShow() {
+  $('#txBd').innerHTML = [0, 1, 2, 3, 4].map(i => tx.bd[i] ? cardEl(tx.bd[i], i >= tx.sh) : '<div class="pcard" style="opacity:.15;background:#000"></div>').join('');
+  tx.sh = tx.bd.length;
+  $('#txMe').innerHTML = tx.h[0].map(c => cardEl(c, false)).join('');
+  $('#txBots').innerHTML = [1, 2].map(i => '<div style="opacity:' + (tx.al[i] ? 1 : .35) + '"><div class="hlabel">Adversaire ' + i + (tx.al[i] ? '' : ' (couché)') + '</div><div class="hand" style="min-height:0">' + tx.h[i].map(c => cardEl(c, false, !tx.rev)).join('') + '</div></div>').join('');
+  $('#txPot').textContent = fmt(tx.pot);
+}
+function txBtn() {
+  const on = tx && tx.on, t = on && !tx.busy;
+  $('#txGo').disabled = !!on; $('#txA').disabled = !t; $('#txF').disabled = !t;
+  $('#txB').disabled = !t || tx.owed || solde < tx.b;
+  $('#txA').textContent = on && tx.owed ? 'Suivre (' + fmt(tx.b) + ')' : 'Parole';
+}
+function txStart() {
+  if (tx && tx.on) return;
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  solde -= chip; save(); render();
+  const d = newDeck();
+  tx = { b: chip, d, h: [[d.pop(), d.pop()], [d.pop(), d.pop()], [d.pop(), d.pop()]], bd: [], pot: chip * 3, al: [1, 1, 1], st: 0, owed: 0, on: true, busy: false, rev: false, sh: 0 };
+  txShow(); txMsg('Préflop : parole ou mise de ' + fmt(chip)); txBtn();
+}
+async function txAct(a) {
+  if (!tx || !tx.on || tx.busy) return;
+  if (a === 'fold') return txEnd(null);
+  const b = tx.b; tx.busy = true; txBtn();
+  if (tx.owed) {
+    if (solde < b) { toast('Solde insuffisant'); tx.busy = false; txBtn(); return; }
+    solde -= b; tx.pot += b; tx.owed = 0; save(); render();
+  } else if (a === 'bet') {
+    solde -= b; tx.pot += b; save(); render(); txShow(); txMsg('Les adversaires réfléchissent…'); await sleep(700);
+    for (let i = 1; i < 3; i++) if (tx.al[i]) { if (txStr(i) > .45) tx.pot += b; else tx.al[i] = 0; }
+    if (!tx.al[1] && !tx.al[2]) return txEnd(0);
+  } else {
+    await sleep(600);
+    if ([1, 2].some(i => tx.al[i] && txStr(i) > .78 && Math.random() < .6)) {
+      tx.owed = 1; tx.pot += b; txShow(); txMsg('Un adversaire mise ' + fmt(b) + '. Suis ou couche-toi.'); tx.busy = false; txBtn(); return;
+    }
+  }
+  if (tx.st === 3) return txEnd(1);
+  tx.st++;
+  for (let i = tx.st === 1 ? 3 : 1; i > 0; i--) tx.bd.push(tx.d.pop());
+  txShow(); txMsg(['', 'Flop', 'Turn', 'River'][tx.st] + ' : parole ou mise'); tx.busy = false; txBtn();
+}
+function txEnd(m) {
+  tx.on = false; tx.busy = false; tx.rev = true;
+  let msg, win = 0;
+  if (m === 0) { win = tx.pot; msg = 'Tout le monde se couche : +' + fmt(tx.pot); }
+  else if (m === null) msg = 'Tu te couches. Perdu.';
+  else {
+    const sc = tx.h.map((hc, i) => tx.al[i] ? best(hc.concat(tx.bd)) : -1), top = Math.max(...sc);
+    const w = sc.map((v, i) => v === top ? i : -1).filter(i => i >= 0);
+    if (w.includes(0)) { win = tx.pot / w.length; msg = (w.length > 1 ? 'Égalité' : 'Gagné') + ' avec ' + HN[tcat(top)] + ' ! +' + fmt(win); }
+    else msg = 'Perdu : un adversaire a ' + HN[tcat(top)];
+  }
+  solde += win; save(); render(); txShow(); txMsg(msg); toast(msg); txBtn();
+}
+
+/* ===== Baccarat ===== */
+const bc = { side: 'P', busy: false };
+const bv = c => c.r >= 10 && c.r <= 13 ? 0 : c.r === 14 ? 1 : c.r;
+const bt = h => h.reduce((a, c) => a + bv(c), 0) % 10;
+function bcSide(x) {
+  if (bc.busy) return; bc.side = x;
+  document.querySelectorAll('#bcSide .bb').forEach(b => b.classList.toggle('on', b.dataset.s === x));
+}
+async function bcGo() {
+  if (bc.busy) return;
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  bc.busy = true; $('#bcBtn').disabled = true;
+  const bet = chip; solde -= bet; save(); render();
+  const d = newDeck(), P = [d.pop(), d.pop()], B = [d.pop(), d.pop()];
+  const show = n => {
+    $('#bcP').innerHTML = P.map((c, i) => cardEl(c, i >= n[0])).join(''); $('#bcB').innerHTML = B.map((c, i) => cardEl(c, i >= n[1])).join('');
+    $('#bcPt').textContent = '— ' + bt(P); $('#bcBt').textContent = '— ' + bt(B);
+  };
+  $('#bcMsg').textContent = ''; show([0, 0]); await sleep(900);
+  if (bt(P) < 8 && bt(B) < 8) {
+    let p3 = null;
+    if (bt(P) <= 5) { p3 = d.pop(); P.push(p3); show([2, 2]); await sleep(800); }
+    const b = bt(B), v = p3 ? bv(p3) : -1;
+    const draw = !p3 ? b <= 5 : b <= 2 || (b === 3 && v !== 8) || (b === 4 && v >= 2 && v <= 7) || (b === 5 && v >= 4 && v <= 7) || (b === 6 && v >= 6 && v <= 7);
+    if (draw) { B.push(d.pop()); show([P.length, 2]); }
+  }
+  const p = bt(P), b = bt(B), w = p > b ? 'P' : p < b ? 'B' : 'T';
+  let back = 0;
+  if (w === 'T') back = bc.side === 'T' ? bet * 9 : bc.side === 'T' ? 0 : bet;
+  else if (bc.side === w) back = w === 'P' ? bet * 2 : bet * 1.95;
+  solde += back; save(); render();
+  const msg = (w === 'P' ? 'Le Joueur gagne ' : w === 'B' ? 'Le Banquier gagne ' : 'Égalité ') + p + '–' + b + (back > bet ? ' · +' + fmt(back - bet) : back === bet ? ' · mise rendue' : ' · −' + fmt(bet));
+  $('#bcMsg').textContent = msg; toast(msg); bc.busy = false; $('#bcBtn').disabled = false;
+}
+
+/* ===== Craps ===== */
+const cr = { pt: 0, bet: 0, side: 'pass', on: false, busy: false };
+function crSide(x) {
+  if (cr.on || cr.busy) return; cr.side = x;
+  document.querySelectorAll('#crSide .bb').forEach(b => b.classList.toggle('on', b.dataset.s === x));
+}
+async function crRoll() {
+  if (cr.busy) return;
+  if (!cr.on) {
+    if (chip > solde) { toast('Solde insuffisant'); return; }
+    cr.bet = chip; solde -= chip; save(); render(); cr.on = true; cr.pt = 0;
+  }
+  cr.busy = true; $('#crBtn').disabled = true;
+  const d = await rollDice($('#crDice'), 2), t = d[0] + d[1], pass = cr.side === 'pass';
+  let res = null, msg = 'Total ' + t;
+  if (!cr.pt) {
+    if (t === 7 || t === 11) res = pass ? 'w' : 'l';
+    else if (t === 2 || t === 3) res = pass ? 'l' : 'w';
+    else if (t === 12) res = pass ? 'l' : 'p';
+    else { cr.pt = t; msg += ' : le point est ' + t + ', relance !'; }
+  } else if (t === cr.pt) res = pass ? 'w' : 'l';
+  else if (t === 7) res = pass ? 'l' : 'w';
+  else msg += ' : le point reste ' + cr.pt;
+  if (res) {
+    const back = res === 'w' ? cr.bet * 2 : res === 'p' ? cr.bet : 0;
+    solde += back; save(); render();
+    msg += res === 'w' ? ' · Gagné ! +' + fmt(cr.bet) : res === 'p' ? ' · Égalité, mise rendue' : ' · Perdu −' + fmt(cr.bet);
+    toast(msg); cr.on = false; cr.pt = 0;
+  }
+  $('#crMsg').textContent = msg; $('#crPt').textContent = cr.pt || '—';
+  $('#crBtn').textContent = cr.on ? 'Relancer les dés' : 'Lancer les dés'; $('#crBtn').disabled = false; cr.busy = false;
+}
+
+/* ===== Sic Bo ===== */
+const sbB = {}; let sbBusy = false, sbDraw;
+const SBI = [['small', 'Petit<br>4-10'], ['big', 'Grand<br>11-17'], ...[1, 2, 3, 4, 5, 6].map(n => ['n' + n, DF(n) + '<br>×' + n]), ['tri', 'Triple<br>×30']];
+function sbClear() { if (!sbBusy) { for (const k in sbB) delete sbB[k]; sbDraw(); } }
+async function sbRoll() {
+  if (sbBusy) return;
+  const tot = sumB(sbB);
+  if (!tot) { toast('Place au moins une mise'); return; }
+  if (tot > solde) { toast('Solde insuffisant'); return; }
+  sbBusy = true; $('#sbBtn').disabled = true; solde -= tot; save(); render();
+  const d = await rollDice($('#sbDice'), 3), sum = d[0] + d[1] + d[2], tri = d[0] === d[1] && d[1] === d[2];
+  let back = 0;
+  for (const k in sbB) {
+    const b = sbB[k];
+    if (k === 'small' && sum <= 10 && !tri) back += b * 2;
+    else if (k === 'big' && sum >= 11 && !tri) back += b * 2;
+    else if (k === 'tri' && tri) back += b * 31;
+    else if (k[0] === 'n') { const c = d.filter(x => x === +k[1]).length; if (c) back += b * (1 + c); }
+  }
+  solde += back; save(); render();
+  const msg = 'Total ' + sum + (tri ? ' (triple)' : '') + (back > tot ? ' · Gagné ! +' + fmt(back - tot) : back === tot ? ' · mise rendue' : ' · Perdu −' + fmt(tot - back));
+  $('#sbMsg').textContent = msg; toast(msg);
+  for (const k in sbB) delete sbB[k];
+  sbBusy = false; $('#sbBtn').disabled = false; sbDraw();
+}
+
+/* ===== Money Wheel ===== */
+const MWC = { 1: '#2563eb', 2: '#16a34a', 5: '#f59e0b', 10: '#c9262d', 20: '#8b3fd9', J: '#ffd978', L: '#ec4899' };
+const MWN = { 1: 24, 2: 15, 5: 7, 10: 4, 20: 2, J: 1, L: 1 }, MWP = { 1: 1, 2: 2, 5: 5, 10: 10, 20: 20, J: 40, L: 40 };
+const MWI = []; for (const k in MWN) for (let i = 0; i < MWN[k]; i++) MWI.push(k);
+const MW = Array.from({ length: 54 }, (_, j) => MWI[(j * 17) % 54]), MS = 360 / 54;
+const MWT = [['1', '×1'], ['2', '×2'], ['5', '×5'], ['10', '×10'], ['20', '×20'], ['J', '⭐ Joker<br>×40'], ['L', '💎 Logo<br>×40']];
+const mwB = {}; let mwBusy = false, mwR = 0, mwDraw;
+function mwClear() { if (!mwBusy) { for (const k in mwB) delete mwB[k]; mwDraw(); } }
+async function mwSpin() {
+  if (mwBusy) return;
+  const tot = sumB(mwB);
+  if (!tot) { toast('Place au moins une mise'); return; }
+  if (tot > solde) { toast('Solde insuffisant'); return; }
+  mwBusy = true; $('#mwBtn').disabled = true; solde -= tot; save(); render();
+  const i = randInt(54), c = i * MS + MS / 2, w = $('#mw');
+  mwR += 6 * 360 + ((((-c - mwR) % 360) + 360) % 360);
+  w.style.transition = 'transform 5.5s cubic-bezier(.15,.6,.1,1)'; w.style.transform = 'rotate(' + mwR + 'deg)';
+  $('#mwMsg').textContent = 'La roue tourne…';
+  await sleep(5700);
+  const k = MW[i], back = (mwB[k] || 0) * (MWP[k] + 1), name = k === 'J' ? 'Joker' : k === 'L' ? 'Logo' : '×' + k;
+  solde += back; save(); render();
+  const msg = 'Case ' + name + (back > tot ? ' · Gagné ! +' + fmt(back - tot) : back === tot ? ' · mise rendue' : ' · Perdu −' + fmt(tot - back));
+  $('#mwMsg').textContent = msg; toast(msg);
+  for (const x in mwB) delete mwB[x];
+  mwBusy = false; $('#mwBtn').disabled = false; mwDraw();
+}
+
+/* ===== Keno ===== */
+const kn = { pick: new Set(), busy: false };
+function comb(n, r) { let x = 1; for (let i = 1; i <= r; i++) x = x * (n - r + i) / i; return x; }
+function knPay(k) {
+  const lo = Math.ceil(k / 2), lv = k - lo + 1, out = {};
+  for (let h = lo; h <= k; h++) {
+    const m = Math.min(5000, 0.9 / (lv * comb(20, h) * comb(60, k - h) / comb(80, k)));
+    out[h] = m < 10 ? Math.round(m * 10) / 10 : Math.round(m);
+  }
+  return out;
+}
+function knGrid() {
+  const g = $('#kg'); g.innerHTML = '';
+  for (let n = 1; n <= 80; n++) {
+    const b = document.createElement('button');
+    b.id = 'kg' + n; b.textContent = n; if (kn.pick.has(n)) b.className = 'p';
+    b.onclick = () => {
+      if (kn.busy) return;
+      if (kn.pick.has(n)) kn.pick.delete(n); else if (kn.pick.size < 10) kn.pick.add(n); else { toast('10 numéros maximum'); return; }
+      knGrid();
+    };
+    g.appendChild(b);
+  }
+  const k = kn.pick.size;
+  $('#knPt').textContent = k ? k + ' numéro(s) · ' + Object.entries(knPay(k)).map(([h, m]) => h + ' trouvés = ×' + m).join(' · ') : '';
+}
+function knClear() { if (!kn.busy) { kn.pick.clear(); knGrid(); } }
+function knRand() {
+  if (kn.busy) return; kn.pick.clear();
+  while (kn.pick.size < 5) kn.pick.add(randInt(80) + 1);
+  knGrid();
+}
+async function knGo() {
+  if (kn.busy) return;
+  const k = kn.pick.size;
+  if (!k) { toast('Choisis 1 à 10 numéros'); return; }
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  kn.busy = true; $('#knBtn').disabled = true;
+  const bet = chip; solde -= bet; save(); render(); knGrid();
+  const pool = Array.from({ length: 80 }, (_, i) => i + 1); let hits = 0;
+  for (let i = 0; i < 20; i++) {
+    const n = pool.splice(randInt(pool.length), 1)[0], el = $('#kg' + n);
+    if (kn.pick.has(n)) { hits++; el.className = 'h'; } else el.className = 'd';
+    $('#knMsg').textContent = hits + ' numéro(s) trouvé(s)'; await sleep(150);
+  }
+  const m = knPay(k)[hits] || 0, back = bet * m;
+  solde += back; save(); render();
+  const msg = hits + ' trouvé(s) · ' + (m ? 'Gagné ! ×' + m + ' = +' + fmt(back - bet > 0 ? back - bet : 0) + (back <= bet ? ' (mise en partie rendue)' : '') : 'Perdu −' + fmt(bet));
+  $('#knMsg').textContent = msg; toast(msg); kn.busy = false; $('#knBtn').disabled = false;
+}
+
+/* ===== Tuiles du menu ===== */
+[['holdem', '🃏', "Texas Hold'em", 'Affronte 2 adversaires · bluff et stratégie', '#16a05f,#063d26'],
+ ['baccarat', '🎴', 'Baccarat', 'Joueur, Banquier ou Égalité · simple et rapide', '#d4a017,#4a3200'],
+ ['craps', '🎲', 'Craps', 'Jeu de dés dynamique · Pass et Don\'t pass', '#e0405a,#4a0a18'],
+ ['sicbo', '🎲🎲🎲', 'Sic Bo', 'Trois dés · Petit, Grand, numéros, triple', '#0ea5a4,#053a3a'],
+ ['mwheel', '🎡', 'Money Wheel', 'La grande roue · jusqu\'à ×40', '#f2a93b,#6b3a05'],
+ ['keno', '🔢', 'Keno', 'Choisis tes numéros · 20 sont tirés', '#6366f1,#1e1b4b']
+].forEach(([id, ic, t, d, g]) => $('.tiles').insertAdjacentHTML('beforeend',
+  '<button class="tile" onclick="show(\'' + id + '\')"><div class="art" style="background:radial-gradient(circle at 50% 35%,' + g.split(',')[0] + ',' + g.split(',')[1] + ' 80%)"><div class="big">' + ic + '</div></div><div class="tt"><em>Jouer →</em><b>' + t + '</b><span>' + d + '</span></div></button>'));
+sbDraw = mkBoard('#sbBoard', SBI, sbB, () => sbBusy, '#sbTot');
+mwDraw = mkBoard('#mwBoard', MWT, mwB, () => mwBusy, '#mwTot');
+$('#mw').style.background = 'conic-gradient(' + MW.map((k, i) => MWC[k] + ' ' + i * MS + 'deg ' + (i + 1) * MS + 'deg').join(',') + ')';
+knGrid(); txBtn();
 
 initWheel(); slInit(); pkShow(); pkTable(-1); bjButtons(); buildBoard(); buildChips(); refreshBoard(); render();
 if (localStorage.getItem('debutRecharge')) followRecharge();
