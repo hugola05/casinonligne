@@ -82,6 +82,42 @@ nav{flex-wrap:wrap}
 .pt td{padding:4px 8px;border-bottom:1px solid var(--line)}
 .pt td:last-child{text-align:right}
 .pt tr.on{background:rgba(245,196,81,.25);color:var(--gold);font-weight:800}
+.hero{text-align:center;font-size:clamp(1.7rem,4.5vw,2.6rem);margin:10px 0 4px;background:linear-gradient(135deg,#fff2c0,#f5c451 60%,#e0a21f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);margin:0 0 28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;max-width:1040px;margin:auto}
+.tile{display:block;width:100%;padding:0;text-align:left;border:1px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.tile:hover,.tile:focus-visible{transform:translateY(-6px);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 24px rgba(245,196,81,.25)}
+.art{height:180px;position:relative;overflow:hidden;display:grid;place-items:center;perspective:600px}
+.art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.4))}
+.a1{background:radial-gradient(circle at 50% 40%,#18a862,#0a4a2e 75%)}
+.a2{background:radial-gradient(circle at 50% 35%,#2f6fe0,#0b1f55 80%)}
+.a3{background:radial-gradient(circle at 50% 35%,#8b3fd9,#2a0f55 80%)}
+.a4{background:radial-gradient(circle at 50% 35%,#f2a93b,#6b3a05 80%)}
+.tt{padding:14px 18px 18px}
+.tt b{display:block;font-size:1.25rem}
+.tt span{color:var(--mut);font-size:.85rem}
+.tt em{float:right;font-style:normal;color:var(--gold);font-weight:800;font-size:.85rem;margin-top:-34px}
+.rw{grid-area:1/1;width:130px;height:130px;border-radius:50%;background:repeating-conic-gradient(#c9262d 0 9.73deg,#17171a 9.73deg 19.46deg);border:6px solid #e0b04a;position:relative;animation:spin 14s linear infinite;box-shadow:0 10px 25px rgba(0,0,0,.5)}
+.rw::before{content:"";position:absolute;inset:24px;border-radius:50%;background:radial-gradient(circle,#2b3350,#0d1222);border:3px solid #e0b04a}
+.rw::after{content:"";position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2c0,#c8912b)}
+.rball{grid-area:1/1;width:134px;height:134px;animation:spin 2.6s linear infinite reverse}
+.rball::after{content:"";position:absolute;left:50%;top:10px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.6)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mc{position:absolute;width:76px;height:108px;border-radius:10px;background:#fff;color:#111;display:grid;place-items:center;font-weight:800;box-shadow:0 8px 18px rgba(0,0,0,.5);transition:transform .35s}
+.mc b{position:absolute;left:7px;top:5px;font-size:1.15rem;line-height:1}
+.mc span{font-size:2.4rem}
+.mc.r{color:#c9262d}
+.c1{left:42%;top:52%;transform:translate(-50%,-50%) rotate(-12deg)}
+.c2{left:58%;top:48%;transform:translate(-50%,-50%) rotate(10deg)}
+.tile:hover .c1{transform:translate(-95%,-50%) rotate(-20deg)}
+.tile:hover .c2{transform:translate(-5%,-50%) rotate(18deg)}
+.mchip{position:absolute;width:40px;height:40px;border-radius:50%;border:5px dashed rgba(255,255,255,.85);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.fan .mc{width:62px;height:88px;left:50%;bottom:6px;transform-origin:50% 170%;transform:translateX(-50%) rotate(calc(var(--a) * 1deg))}
+.fan .mc span{font-size:1.9rem}
+.tile:hover .fan .mc{transform:translateX(-50%) rotate(calc(var(--a) * 1.4deg))}
+.mcoin{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe08a,#c8912b);border:7px solid #f5c451;display:grid;place-items:center;font-size:3rem;font-weight:800;color:#5b3c05;animation:flipc 3.4s ease-in-out infinite;box-shadow:inset 0 0 20px rgba(0,0,0,.25),0 12px 24px rgba(0,0,0,.45)}
+@keyframes flipc{to{transform:rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.rw,.rball,.mcoin{animation:none}}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:#111827;border:1px solid var(--gold);padding:12px 22px;border-radius:14px;font-weight:700;transition:.3s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{text-align:center;color:var(--mut);font-size:.8rem;padding-bottom:30px}
@@ -90,20 +126,51 @@ nav{flex-wrap:wrap}
 </head>
 <body>
 <header>
-  <div class="logo">🎰 Casino <b>Virtuel</b></div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn ghost" id="back" hidden onclick="show('home')">← Menu</button>
+    <div class="logo" style="cursor:pointer" onclick="show('home')">🎰 Casino <b>Virtuel</b></div>
+  </div>
   <div class="right">
     <button class="btn" id="recharge" hidden onclick="startRecharge()">Recharge +10 € (30 s)</button>
     <div class="pill"><small>Solde</small><span id="solde">0 €</span></div>
   </div>
 </header>
-<nav>
-  <button class="on" data-tab="roulette">Roulette</button>
-  <button data-tab="coin">Pile ou face</button>
-  <button data-tab="blackjack">Blackjack</button>
-  <button data-tab="poker">Poker</button>
-</nav>
 <main>
-  <section id="roulette" class="layout">
+  <section id="home">
+    <h1 class="hero">Choisis ton jeu</h1>
+    <p class="sub">Jetons fictifs · aucun argent réel</p>
+    <div class="tiles">
+      <button class="tile" onclick="show('roulette')">
+        <div class="art a1"><div class="rw"></div><div class="rball"></div></div>
+        <div class="tt"><em>Jouer →</em><b>Roulette</b><span>Européenne · 37 numéros · 35 contre 1</span></div>
+      </button>
+      <button class="tile" onclick="show('blackjack')">
+        <div class="art a2">
+          <div class="mc c1"><b>A</b><span>♠</span></div>
+          <div class="mc c2 r"><b>K</b><span>♥</span></div>
+          <div class="mchip" style="left:12%;bottom:14px;background:#c9262d"></div>
+          <div class="mchip" style="right:12%;bottom:22px;background:#111827"></div>
+        </div>
+        <div class="tt"><em>Jouer →</em><b>Blackjack</b><span>Bats le croupier · blackjack payé 3:2</span></div>
+      </button>
+      <button class="tile" onclick="show('poker')">
+        <div class="art a3 fan">
+          <div class="mc r" style="--a:-28"><b>10</b><span>♥</span></div>
+          <div class="mc r" style="--a:-14"><b>J</b><span>♥</span></div>
+          <div class="mc r" style="--a:0"><b>Q</b><span>♥</span></div>
+          <div class="mc r" style="--a:14"><b>K</b><span>♥</span></div>
+          <div class="mc r" style="--a:28"><b>A</b><span>♥</span></div>
+        </div>
+        <div class="tt"><em>Jouer →</em><b>Poker</b><span>Video poker · jusqu'à ×800</span></div>
+      </button>
+      <button class="tile" onclick="show('coin')">
+        <div class="art a4"><div class="mcoin">P</div></div>
+        <div class="tt"><em>Jouer →</em><b>Pile ou face</b><span>Quitte ou double · gain 1:1</span></div>
+      </button>
+    </div>
+  </section>
+
+  <section id="roulette" class="layout" hidden>
     <div class="card">
       <div class="stage">
         <canvas id="wheel"></canvas>
@@ -207,11 +274,12 @@ function render() {
   $('#recharge').hidden = !((solde < 1 && !spinning) || enCours);
 }
 
-/* Onglets */
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('main > section').forEach(sec => sec.hidden = sec.id !== b.dataset.tab);
-});
+/* Navigation : menu principal <-> jeux */
+function show(id) {
+  document.querySelectorAll('main > section').forEach(sec => sec.hidden = sec.id !== id);
+  $('#back').hidden = id === 'home';
+  window.scrollTo(0, 0);
+}
 
 /* Jetons */
 function buildChips() {

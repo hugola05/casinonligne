@@ -30,3 +30,5 @@ GitHub Pages n'héberge que des fichiers statiques : le serveur Go n'y tourne pa
 `docs/index.html` contient la nouvelle interface : roulette européenne avec roue animée, plateau de mise complet (numéros, couleurs, pair/impair, douzaines), pile ou face avec pièce 3D et recharge de 10 € toutes les 30 s. Elle tourne entièrement dans le navigateur.
 
 Jeux ajoutés : blackjack (3:2, le croupier reste à 17, doublement possible) et video poker Jacks or Better (garde les cartes puis tire).
+
+Menu principal : l'accueil propose les quatre jeux sous forme de tuiles illustrées (dessins en CSS, aucune image externe). Le bouton « ← Menu » du haut permet d'y revenir.
