@@ -118,6 +118,36 @@ nav{flex-wrap:wrap}
 .mcoin{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe08a,#c8912b);border:7px solid #f5c451;display:grid;place-items:center;font-size:3rem;font-weight:800;color:#5b3c05;animation:flipc 3.4s ease-in-out infinite;box-shadow:inset 0 0 20px rgba(0,0,0,.25),0 12px 24px rgba(0,0,0,.45)}
 @keyframes flipc{to{transform:rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.rw,.rball,.mcoin{animation:none}}
+.a5{background:radial-gradient(circle at 50% 35%,#e0405a,#4a0a18 80%)}
+.jlab{position:absolute;top:14px;left:0;right:0;text-align:center;font-weight:800;letter-spacing:4px;color:#ffd978;text-shadow:0 0 12px #f5c451;animation:blink 1s infinite;z-index:1}
+@keyframes blink{50%{opacity:.35}}
+.mini{display:flex;gap:8px;margin-top:20px;padding:8px;border:3px solid #f5c451;border-radius:14px;background:#0a0a10}
+.mini div{width:54px;height:76px;border-radius:8px;background:#fff;display:grid;place-items:center;animation:jig 1.4s ease-in-out infinite;animation-delay:calc(var(--i) * .15s)}
+.mini .s7{font-size:2.6rem}
+@keyframes jig{50%{transform:translateY(-6px)}}
+.machine{background:linear-gradient(180deg,#a3202b,#5c0d15);border:4px solid #f5c451;border-radius:24px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 30px rgba(0,0,0,.35);text-align:center}
+.marquee{background:#1a0508;border:2px solid #f5c451;border-radius:12px;padding:8px;font-weight:800;letter-spacing:2px;color:#ffd978;margin-bottom:14px;display:flex;justify-content:center;gap:12px;align-items:center;flex-wrap:wrap}
+.marquee b{font-size:1.4rem;color:#fff;text-shadow:0 0 12px #f5c451;letter-spacing:0}
+.mrow{display:flex;align-items:center;justify-content:center;gap:14px}
+.reels{position:relative;display:flex;gap:8px;background:#0a0a10;padding:8px;border-radius:14px;border:3px solid #f5c451}
+.reel{width:clamp(70px,22vw,88px);height:228px;overflow:hidden;border-radius:8px;background:#fff;position:relative}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.4),transparent 30%,transparent 70%,rgba(0,0,0,.4))}
+.strip{will-change:transform}
+.strip.blur{filter:blur(1.5px)}
+.sym{height:76px;display:grid;place-items:center;font-size:2.6rem;line-height:1}
+.s7{font-weight:900;font-size:3.1rem;color:#d71920;-webkit-text-stroke:2px #7a0b10;text-shadow:0 2px 0 #f5c451;font-family:Georgia,serif}
+.payline{position:absolute;left:4px;right:4px;top:50%;height:3px;margin-top:-1px;background:rgba(255,60,60,.85);box-shadow:0 0 8px red;pointer-events:none;z-index:2}
+.reels.win .payline{background:#ffd978;box-shadow:0 0 14px gold;animation:blink .4s 8}
+.lever{position:relative;width:44px;height:180px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.arm{width:10px;height:130px;background:linear-gradient(90deg,#999,#f1f1f1,#999);border-radius:5px;position:relative;transition:height .55s ease-out}
+.arm i{position:absolute;left:50%;top:-18px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#c9262d 60%,#6d0b11);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.lbase{width:38px;height:24px;border-radius:8px;background:linear-gradient(180deg,#e0b04a,#8a6a1c);margin-top:-4px}
+.lever.pull .arm{height:30px;transition:height .15s ease-in}
+.lever.off{pointer-events:none;opacity:.85}
+@keyframes flash{50%{box-shadow:0 0 0 4px #fff,0 0 60px #f5c451,inset 0 0 30px rgba(255,220,100,.6)}}
+.machine.jp{animation:flash .5s infinite}
+.coin-fall{position:fixed;top:-40px;font-size:1.8rem;pointer-events:none;z-index:20;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);opacity:0;background:#111827;border:1px solid var(--gold);padding:12px 22px;border-radius:14px;font-weight:700;transition:.3s;z-index:9}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .foot{text-align:center;color:var(--mut);font-size:.8rem;padding-bottom:30px}
@@ -162,6 +192,13 @@ nav{flex-wrap:wrap}
           <div class="mc r" style="--a:28"><b>A</b><span>♥</span></div>
         </div>
         <div class="tt"><em>Jouer →</em><b>Poker</b><span>Video poker · jusqu'à ×800</span></div>
+      </button>
+      <button class="tile" onclick="show('slots')">
+        <div class="art a5">
+          <div class="jlab">JACKPOT</div>
+          <div class="mini"><div style="--i:0"><b class="s7">7</b></div><div style="--i:1"><b class="s7">7</b></div><div style="--i:2"><b class="s7">7</b></div></div>
+        </div>
+        <div class="tt"><em>Jouer →</em><b>Machine à sous</b><span>Baisse le levier · jackpot ×500</span></div>
       </button>
       <button class="tile" onclick="show('coin')">
         <div class="art a4"><div class="mcoin">P</div></div>
@@ -240,6 +277,28 @@ nav{flex-wrap:wrap}
       <table class="pt" id="pt"></table>
     </div>
   </section>
+
+  <section id="slots" hidden>
+    <div class="card" style="max-width:520px;margin:auto">
+      <div class="machine" id="machine">
+        <div class="marquee"><span>JACKPOT</span> <b id="jp">0 €</b></div>
+        <div class="mrow">
+          <div class="reels" id="reels">
+            <div class="reel"><div class="strip"></div></div>
+            <div class="reel"><div class="strip"></div></div>
+            <div class="reel"><div class="strip"></div></div>
+            <div class="payline"></div>
+          </div>
+          <div class="lever" id="lever" onclick="slPull()" title="Baisse le levier"><div class="arm"><i></i></div><div class="lbase"></div></div>
+        </div>
+        <div class="msg" id="slMsg" style="color:#fff">Baisse le levier !</div>
+      </div>
+      <div class="chips" id="chips5"></div>
+      <div class="choice"><button class="btn" id="slBtn" onclick="slPull()">Baisser le levier</button></div>
+      <table class="pt" id="slPt"></table>
+      <div class="hint" style="text-align:center">Mise = jeton sélectionné · ligne du milieu · le jackpot dépend de ta mise</div>
+    </div>
+  </section>
 </main>
 <div class="foot">Jetons fictifs sans aucune valeur réelle. Aucun argent n'est utilisé.</div>
 <div id="toast"></div>
@@ -283,13 +342,13 @@ function show(id) {
 
 /* Jetons */
 function buildChips() {
-  ['#chips', '#chips2', '#chips3', '#chips4'].forEach(sel => {
+  ['#chips', '#chips2', '#chips3', '#chips4', '#chips5'].forEach(sel => {
     const box = $(sel); box.innerHTML = '';
     CHIPS.forEach(v => {
       const b = document.createElement('button');
       b.className = 'chip' + (v === chip ? ' on' : '');
       b.style.background = CHIP_COL[v]; b.textContent = v;
-      b.onclick = () => { chip = v; buildChips(); };
+      b.onclick = () => { chip = v; buildChips(); slJp(); };
       box.appendChild(b);
     });
   });
@@ -683,7 +742,82 @@ function pkDraw() {
   pkTable(k); pkShow(); pkButtons();
 }
 
-initWheel(); pkShow(); pkTable(-1); bjButtons(); buildBoard(); buildChips(); refreshBoard(); render();
+/* Machine à sous */
+const SYMS = ['🍒', '🍋', '🔔', '⭐', '💎', '<b class="s7">7</b>'];
+const SW = [8, 7, 5, 3, 2, 1], SPAY = [8, 10, 20, 40, 100, 500], SH = 76;
+let slBusy = false, slPrev;
+function slPick() {
+  let r = randInt(26);
+  for (let i = 0; i < 6; i++) { if (r < SW[i]) return i; r -= SW[i]; }
+  return 0;
+}
+const symHtml = k => '<div class="sym">' + SYMS[k] + '</div>';
+function slJp() { $('#jp').textContent = fmt(chip * SPAY[5]); }
+function slInit() {
+  slPrev = [0, 1, 2].map(() => [slPick(), slPick(), slPick()]);
+  document.querySelectorAll('#reels .strip').forEach((st, r) => {
+    st.style.transition = 'none'; st.style.transform = 'none';
+    st.innerHTML = slPrev[r].map(symHtml).join('');
+  });
+  const rows = [[5, 5, 5, 'JACKPOT'], [4, 4, 4], [3, 3, 3], [2, 2, 2], [1, 1, 1], [0, 0, 0]].map(r =>
+    '<tr><td>' + r.slice(0, 3).map(k => SYMS[k]).join(' ') + '</td><td>×' + SPAY[r[0]] + '</td></tr>');
+  rows.push('<tr><td>🍒 🍒 (2 cerises)</td><td>mise rendue</td></tr>');
+  $('#slPt').innerHTML = rows.join('');
+  slJp();
+}
+function slJackpot() {
+  const m = $('#machine'); m.classList.add('jp'); setTimeout(() => m.classList.remove('jp'), 5000);
+  for (let i = 0; i < 40; i++) {
+    const e = document.createElement('div');
+    e.className = 'coin-fall'; e.textContent = '🪙';
+    e.style.left = Math.random() * 100 + 'vw';
+    e.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+    e.style.animationDelay = (Math.random() * 1.2) + 's';
+    document.body.appendChild(e); setTimeout(() => e.remove(), 6500);
+  }
+}
+async function slPull() {
+  if (slBusy) return;
+  if (chip > solde) { toast('Solde insuffisant'); return; }
+  slBusy = true; $('#slBtn').disabled = true; $('#lever').classList.add('off');
+  const bet = chip; solde -= bet; save(); render();
+  $('#slMsg').textContent = 'Ça tourne…';
+  $('#reels').classList.remove('win'); $('#machine').classList.remove('jp');
+  const lever = $('#lever'); lever.classList.add('pull'); setTimeout(() => lever.classList.remove('pull'), 300);
+
+  const mids = [], durs = [1800, 2400, 3000];
+  document.querySelectorAll('#reels .strip').forEach((st, r) => {
+    const mid = slPick(), fin = [slPick(), mid, slPick()];
+    const fill = Array.from({ length: 22 + r * 8 }, () => slPick());
+    const list = slPrev[r].concat(fill, fin);
+    st.style.transition = 'none'; st.style.transform = 'translateY(0)';
+    st.innerHTML = list.map(symHtml).join('');
+    void st.offsetHeight;
+    st.classList.add('blur');
+    st.style.transition = 'transform ' + durs[r] + 'ms cubic-bezier(.2,.7,.1,1)';
+    st.style.transform = 'translateY(' + (-(list.length - 3) * SH) + 'px)';
+    setTimeout(() => st.classList.remove('blur'), durs[r] - 500);
+    mids.push(mid); slPrev[r] = fin;
+  });
+  await sleep(3150);
+
+  let mult = 0;
+  const triple = mids[0] === mids[1] && mids[1] === mids[2];
+  if (triple) mult = SPAY[mids[0]];
+  else if (mids.filter(k => k === 0).length === 2) mult = 1;
+  const back = bet * mult;
+  solde += back; save(); render();
+  let msg;
+  if (triple && mids[0] === 5) { msg = 'JACKPOT !!! +' + fmt(back - bet); slJackpot(); }
+  else if (mult > 1) msg = 'Gagné ! +' + fmt(back - bet);
+  else if (mult === 1) msg = 'Deux cerises : mise rendue';
+  else msg = 'Perdu −' + fmt(bet);
+  if (mult > 1) $('#reels').classList.add('win');
+  $('#slMsg').textContent = msg; toast(msg);
+  slBusy = false; $('#slBtn').disabled = false; $('#lever').classList.remove('off');
+}
+
+initWheel(); slInit(); pkShow(); pkTable(-1); bjButtons(); buildBoard(); buildChips(); refreshBoard(); render();
 if (localStorage.getItem('debutRecharge')) followRecharge();
 </script>
 </body>

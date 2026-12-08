@@ -32,3 +32,5 @@ GitHub Pages n'héberge que des fichiers statiques : le serveur Go n'y tourne pa
 Jeux ajoutés : blackjack (3:2, le croupier reste à 17, doublement possible) et video poker Jacks or Better (garde les cartes puis tire).
 
 Menu principal : l'accueil propose les quatre jeux sous forme de tuiles illustrées (dessins en CSS, aucune image externe). Le bouton « ← Menu » du haut permet d'y revenir.
+
+Machine à sous : 3 rouleaux, levier à baisser, ligne du milieu. Trois 7 = jackpot (×500 la mise), puis 💎 ×100, ⭐ ×40, 🔔 ×20, 🍋 ×10, 🍒 ×8 ; deux cerises rendent la mise.
